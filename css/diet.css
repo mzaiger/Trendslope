@@ -523,7 +523,8 @@ main{
     background:var(--frost);
     border-style:dashed;
   }
-/* The picture with its two buttons stacked underneath: regen, then select. */
+/* The picture with regen and select side by side underneath it. The two buttons stay inside the
+   picture's 80px: no side padding, same height as before. */
 .meal-media{
     display:flex;
     flex-direction:column;
@@ -531,7 +532,18 @@ main{
     gap:6px;
     min-width:0;
   }
-.meal-media .regen-btn{ width:100%; text-align:center; }
+.meal-btns{
+    display:flex;
+    gap:4px;
+    min-width:0;
+  }
+.meal-btns .regen-btn{
+    flex:1 1 auto;
+    min-width:0;
+    padding:3px 0;
+    white-space:nowrap;
+    text-align:center;
+  }
 .day-header{
     display:flex;
     justify-content:space-between;
@@ -851,9 +863,8 @@ a:focus-visible,.tab-btn:focus-visible,.regen-btn:focus-visible,button#save-week
     --tile:url("https://www.google.com/s2/favicons?domain=myfitnesspal.com&sz=64");
   }
 .meal-link-mfp::before{ border-radius:4px; }   /* same softly rounded favicon corners as the restaurant icons */
-/* The link row (MyFitnessPal, then Walmart + Instacart, or the restaurant's site + delivery apps) is
-   meant to stay on one line. When the tile is too narrow for 12px text, every chip shrinks together
-   (text, arrow and icon), down to 9px. */
+/* The frozen link row (MyFitnessPal, Walmart, Instacart) is meant to stay on one line. When the tile
+   is too narrow for 12px text, every chip shrinks together (text, arrow and icon), down to 9px. */
 .meal-actions{ container-type:inline-size; }
 .meal-actions .meal-link{ font-size:12px; line-height:1.667; }
 .meal-actions .meal-link::before{ width:1.667em; height:1.667em; }
@@ -861,9 +872,6 @@ a:focus-visible,.tab-btn:focus-visible,.regen-btn:focus-visible,button#save-week
 @media (max-width:360px){.meal-actions .meal-link{ font-size:10px; }}
 @supports (width:1cqw){
   .meal-actions .meal-link{ font-size:clamp(9px, 3.7cqw, 12px); }
-  /* Fast food rows: pull the delivery icons closer together on narrow tiles. */
-  @container (max-width:290px){ .deliv-group{ gap:10px; } }
-  @container (max-width:250px){ .deliv-group{ gap:6px; } }
 }
 .src-ctl{
     width:67px;
