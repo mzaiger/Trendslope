@@ -478,7 +478,7 @@ main{
     min-width:0;
     display:flex;
     align-items:center;
-    justify-content:center;
+    justify-content:space-between;
     gap:16px;
   }
 .deliv-ic{
@@ -856,8 +856,15 @@ a:focus-visible,.tab-btn:focus-visible,.regen-btn:focus-visible,button#save-week
 @media (prefers-reduced-motion:reduce){.meal-link,.meal-link::before{ transition:none; }
 .meal-link:hover,.meal-link:hover::before{ transform:none; }}
 .meal-actions.frozen-actions{ flex-wrap:wrap; }
-/* The bottom link row is centered, not left-aligned. */
-.meal-actions{ justify-content:center; }
+/* The bottom link row is spread edge to edge: the first item lines up with the left edge of the
+   buttons, the last one ends at the right edge, and the space between the items is equal. */
+.meal-actions{ justify-content:space-between; }
+/* .deliv has 1px of padding: pull the first icon out so the icon itself is flush with the buttons. */
+.deliv-group .deliv:first-child{ margin-left:-1px; }
+/* The arrow character leaves a little room after its tip (about 0.08em): take that up on the last
+   item too, so the tip of the arrow, not its invisible edge, ends at the right edge. */
+.meal-actions .meal-link:last-child{ margin-right:-0.08em; }
+.deliv-group .deliv:last-child{ margin-right:calc(-1px - 0.08em); }
 /* MyFitnessPal chip: its own favicon, blue on hover (Walmart is steel, Instacart green). */
 .meal-link-mfp{
     --accent:#1f6fd0;
