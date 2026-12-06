@@ -130,7 +130,7 @@ body.site-mode #back{display:flex}
 </header>
 <button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
 <nav id="menu" aria-label="Sites">
- <a href="#/sports"><i style="background:#1B63E0"></i>Sports</a><a href="#/movies"><i style="background:#7B2CBF"></i>Movies</a><a href="#/music"><i style="background:#E0359B"></i>Music</a><a href="#/diet"><i style="background:#1E9E5A"></i>Diet</a><a href="#/stocks"><i style="background:#2B8A3E"></i>Stocks &amp; Crypto</a><a href="#/books"><i style="background:#8D5524"></i>Books &amp; Audio</a><a href="#/trends"><i style="background:#F08C00"></i>Trending Topics</a><a href="#/deals"><i style="background:#D9480F"></i>Slickdeals</a><a href="#/software"><i style="background:#0B7285"></i>Software</a>
+ <a href="#/sports"><i style="background:#1B63E0"></i>Sports</a><a href="#/movies"><i style="background:#F08C00"></i>Movies</a><a href="#/music"><i style="background:#E0359B"></i>Music</a><a href="#/diet"><i style="background:#1E9E5A"></i>Diet</a><a href="#/stocks"><i style="background:#4338CA"></i>Stocks &amp; Crypto</a><a href="#/books"><i style="background:#8D5524"></i>Books &amp; Audio</a><a href="#/trends"><i style="background:#7B2CBF"></i>Trending Topics</a><a href="#/deals"><i style="background:#D9480F"></i>Slickdeals</a><a href="#/software"><i style="background:#0B7285"></i>Software</a>
 </nav>
 <div id="siteview"></div>
 <button id="totop" type="button" aria-label="Jump back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg> Top</button>
@@ -157,7 +157,7 @@ const RAW=r=>`https://raw.githubusercontent.com/${U}/${r}/${BRANCH}/`;
 const SITEBASE=window.TS_BASE||'https://marcitech.is-a.dev/';
 const SITEURL=(key,sub)=>SITEBASE+SITE[key]+'/'+(sub||'');
 const SITE={diet:'SingleManDiet',trends:'TrendingTopics',movies:'Movies',music:'Music',software:'Software',books:'BooksAudio',stocks:'StocksCrypto',deals:'SlickDealsTracker',sports:'SportsDashboard'};const TREND_FILES=[['social_media_trends.json','social_media'],['google_trends.json','google'],['reddit_trends.json','reddit']];
-const COLORS={diet:'#1E9E5A',deals:'#D9480F',sports:'#1B63E0',movies:'#7B2CBF',music:'#E0359B',software:'#0B7285',books:'#8D5524',stocks:'#2B8A3E',trends:'#F08C00'};
+const COLORS={diet:'#1E9E5A',deals:'#D9480F',sports:'#1B63E0',movies:'#F08C00',music:'#E0359B',software:'#0B7285',books:'#8D5524',stocks:'#4338CA',trends:'#7B2CBF'};
 const SLOTS=[['Breakfast',8],['Brunch',10],['Lunch',12],['Dinner',19],['Late dinner',22]];
 const DAY0=864e5;
 const WINS=[['1h',36e5,'1 hour'],['1d',DAY0,'1 day'],['1w',7*DAY0,'1 week'],['1m',30*DAY0,'1 month']];
