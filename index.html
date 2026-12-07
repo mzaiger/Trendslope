@@ -692,12 +692,23 @@ if(DBG){addEventListener('scroll',()=>{if(dbgEl)dbgEl.textContent=dbgEl.dataset.
 const ONBODY=['movies','music','software','books','stocks','trends','deals'];
 function sendPad(){const f=sv.firstElementChild;if(!f||!f._coop)return;const hd=document.querySelector('.disco'),key=document.body.dataset.site,extra=key=='diet'?(slope.rise||0):0;
  try{f.contentWindow.postMessage({tsEmbed:1,type:'pad',px:Math.max(0,hd.offsetHeight-extra)/(f._sk||1),onBody:ONBODY.includes(key),fill:key=='sports'?'var(--bg)':'',dbg:DBG},new URL(f.dataset.u).origin)}catch{}}
+// the site in the frame says which page it is on (ts-embed.js puts its path in every hello). Keep the address on that page, so a refresh or a copied link opens the same one (#/sports/nhl.html, #/sports/nba.html ...).
+// replaceState, never a new history step: no extra Back presses, no hashchange (so the frame isn't rebuilt), and cookies/storage don't depend on the address fragment at all.
+const normSub=s=>s.replace(/^\/+|\/+$/g,'').replace(/(^|\/)index\.html$/i,'');   // '', '/' and 'index.html' are all the site's front page
+function followPath(f,p){
+ const key=document.body.dataset.site;if(!key||!SITE[key]||typeof p!='string')return;
+ let pre;try{pre=new URL(SITEURL(key,'')).pathname}catch{return}   // e.g. /SportsDashboard/
+ if(p.slice(0,pre.length).toLowerCase()!==pre.toLowerCase())return;   // the frame is on some other site: leave the address alone
+ const sub=p.slice(pre.length),cur=(location.hash.match(/^#\/\w+\/?(.*)$/)||[])[1]||'';
+ if(normSub(sub)===normSub(cur))return;
+ f.dataset.u=SITEURL(key,sub);   // what the frame shows and what the address says stay the same, so Back or a second menu tap doesn't rebuild the frame
+ try{history.replaceState(null,'','#/'+key+(sub?'/'+sub:''))}catch{}}
 // sites with ts-embed.js scroll natively inside the frame (so their own sticky bars and popups just work) and report how far they've scrolled;
 // the banner follows by that amount, like it did when everything was one domain
 addEventListener('message',e=>{const f=sv.firstElementChild;if(!f||e.source!==f.contentWindow)return;const m=e.data;if(!m||m.tsEmbed!==1)return;
  let ok=false;try{ok=e.origin===new URL(f.dataset.u).origin}catch{}if(!ok)return;
- if(m.type!=='scroll')dbg('ts-embed: '+m.type+' from '+e.origin);
- if(m.type==='hello'){if(!f._coop){f._coop=1;document.body.classList.add('coop');cancelAnimationFrame(FOLLOW);try{f._unpad&&f._unpad()}catch{}}shiftHdr(0);setTop(false);fitView();sendPad()}
+ if(m.type!=='scroll')dbg('ts-embed: '+m.type+' from '+e.origin+(m.path?' '+m.path:''));
+ if(m.type==='hello'){if(!f._coop){f._coop=1;document.body.classList.add('coop');cancelAnimationFrame(FOLLOW);try{f._unpad&&f._unpad()}catch{}}shiftHdr(0);setTop(false);fitView();sendPad();followPath(f,m.path)}
  else if(m.type==='scroll'&&f._coop&&typeof m.y=='number'){const hd=document.querySelector('.disco'),py=Math.max(0,m.y)*(f._sk||1);shiftHdr(Math.min(py,hd.offsetHeight));setTop(topShown(py))}});
 function route(){const m=location.hash.match(/^#\/(\w+)(?:\/(.*))?$/);if(m&&SITE[m[1]])showSite(m[1],m[2]||'');else showMain()}
 const repaintSports=()=>{if(document.body.dataset.site=='sports')paint(sportsBg())};
