@@ -59,6 +59,7 @@ body{position:relative}
 #menu a{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(20,5,40,.35);border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font:600 10px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #menu a:hover{background:#fff;color:#4a0e8f}
 #menu a i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+@media(min-width:1280px){#menu{gap:clamp(3px,.35vw,6px)}#menu a{font-size:clamp(8.5px,.7vw,9.5px);letter-spacing:.07em;padding:clamp(5px,.45vw,7px) clamp(6px,.55vw,10px);gap:clamp(4px,.4vw,7px)}#menu a i{width:clamp(6px,.5vw,9px);height:clamp(6px,.5vw,9px)}}
 #burger{display:none;position:absolute;top:14px;right:14px;z-index:61;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(20,5,40,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer;padding:0;align-items:center;justify-content:center;flex-direction:column;gap:5px}
 #burger span{display:block;width:20px;height:2px;border-radius:2px;background:#fff;transition:transform .2s,opacity .2s}
 #burger[aria-expanded=true] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
@@ -111,8 +112,8 @@ body.site-mode #back{display:flex}
  .tab{font-size:11px;padding:6px 9px;white-space:nowrap}
  .mono{font-size:10.2px}
  .btn{font-size:10.2px;padding:5px 9px}
- .srcs{gap:5px}
- .chip2{font-size:10px;padding:3.4px 9px;letter-spacing:.06em;flex:0 0 auto;text-align:center}
+ .srcs{gap:4px}
+ .chip2{font-size:9px;padding:3px 7px;letter-spacing:.03em;flex:0 0 auto;text-align:center}
  .srcbr{display:none}   /* phones: chips wrap naturally onto the next line, no forced break */
 }
 .loading{grid-column:1/-1;text-align:center;padding:90px 0 120px;font:600 18px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);animation:ldpulse 1.2s ease-in-out infinite}
@@ -130,7 +131,7 @@ body.site-mode #back{display:flex}
 </header>
 <button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
 <nav id="menu" aria-label="Sites">
- <a href="#/sports"><i style="background:#1B63E0"></i>Sports</a><a href="#/movies"><i style="background:#F08C00"></i>Movies</a><a href="#/music"><i style="background:#E0359B"></i>Music</a><a href="#/diet"><i style="background:#1E9E5A"></i>Diet</a><a href="#/stocks"><i style="background:#4338CA"></i>Stocks &amp; Crypto</a><a href="#/books"><i style="background:#8D5524"></i>Books &amp; Audio</a><a href="#/trends"><i style="background:#7B2CBF"></i>Trending Topics</a><a href="#/deals"><i style="background:#D9480F"></i>Slickdeals</a><a href="#/software"><i style="background:#0B7285"></i>Software</a>
+ <a href="#/sports"><i style="background:#1B63E0"></i>Sports</a><a href="#/movies"><i style="background:#F08C00"></i>Movies</a><a href="#/music"><i style="background:#E0359B"></i>Music</a><a href="#/deals"><i style="background:#D9480F"></i>Slickdeals</a><a href="#/software"><i style="background:#0B7285"></i>Software</a><a href="#/futures"><i style="background:#ED1C24"></i>Futures</a><a href="#/books"><i style="background:#8D5524"></i>Books &amp; Audio</a><a href="#/trends"><i style="background:#7B2CBF"></i>Trending Topics</a><a href="#/stocks"><i style="background:#4338CA"></i>Stocks &amp; Crypto</a><a href="#/diet"><i style="background:#1E9E5A"></i>Diet</a>
 </nav>
 <div id="siteview"></div>
 <button id="totop" type="button" aria-label="Jump back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg> Top</button>
@@ -156,8 +157,8 @@ const U='mzaiger', BRANCH='main';
 const RAW=r=>`https://raw.githubusercontent.com/${U}/${r}/${BRANCH}/`;
 const SITEBASE=window.TS_BASE||'https://marcitech.is-a.dev/';
 const SITEURL=(key,sub)=>SITEBASE+SITE[key]+'/'+(sub||'');
-const SITE={diet:'SingleManDiet',trends:'TrendingTopics',movies:'Movies',music:'Music',software:'Software',books:'BooksAudio',stocks:'StocksCrypto',deals:'SlickDealsTracker',sports:'SportsDashboard'};const TREND_FILES=[['social_media_trends.json','social_media'],['google_trends.json','google'],['reddit_trends.json','reddit']];
-const COLORS={diet:'#1E9E5A',deals:'#D9480F',sports:'#1B63E0',movies:'#F08C00',music:'#E0359B',software:'#0B7285',books:'#8D5524',stocks:'#4338CA',trends:'#7B2CBF'};
+const SITE={diet:'SingleManDiet',trends:'TrendingTopics',movies:'Movies',music:'Music',software:'Software',books:'BooksAudio',stocks:'StocksCrypto',futures:'Futures',deals:'SlickDealsTracker',sports:'SportsDashboard'};const TREND_FILES=[['social_media_trends.json','social_media'],['google_trends.json','google'],['reddit_trends.json','reddit']];
+const COLORS={diet:'#1E9E5A',deals:'#D9480F',sports:'#1B63E0',movies:'#F08C00',music:'#E0359B',software:'#0B7285',books:'#8D5524',stocks:'#4338CA',futures:'#ED1C24',trends:'#7B2CBF'};
 const SLOTS=[['Breakfast',8],['Brunch',10],['Lunch',12],['Dinner',19],['Late dinner',22]];
 const DAY0=864e5;
 const WINS=[['1h',36e5,'1 hour'],['1d',DAY0,'1 day'],['1w',7*DAY0,'1 week'],['1m',30*DAY0,'1 month']];
@@ -185,6 +186,7 @@ const FAV={
  movies:{is:i=>LS('movies_favs',[]).includes(i.raw.id),set:(i,on)=>mut('movies_favs',[],a=>{const x=new Set(a);on?x.add(i.raw.id):x.delete(i.raw.id);a.length=0;a.push(...x)})},
  music:{is:i=>kM(i)in LS('music_favs',{}),set:(i,on)=>mut('music_favs',{},o=>{const k=kM(i);on?o[k]={...i.raw,rank:i.rank,src:'all'}:delete o[k]})},
  stocks:{is:i=>LS('stocks_favs',[]).includes(i.raw.sym),set:(i,on)=>mut('stocks_favs',[],a=>{const x=new Set(a);on?x.add(i.raw.sym):x.delete(i.raw.sym);a.length=0;a.push(...x)})},
+ futures:{is:i=>LS('futures_favs',[]).includes(i.raw.id),set:(i,on)=>mut('futures_favs',[],a=>{const x=new Set(a);on?x.add(i.raw.id):x.delete(i.raw.id);a.length=0;a.push(...x)})},
  software:{is:i=>kS(i)in LS('software_favs2',{}),set:(i,on)=>mut('software_favs2',{},o=>{const k=kS(i);on?o[k]={...i.raw,src:i.f}:delete o[k]})},
  books:{is:i=>kS(i)in LS('ba_favs',{}),set:(i,on)=>mut('ba_favs',{},o=>{const k=kS(i);on?o[k]={...i.raw,src:i.f}:delete o[k]})},
  trends:{is:i=>kT(i)in LS('trending_favorites',{}),set:(i,on)=>mut('trending_favorites',{},o=>{const u=kT(i);on?o[u]={...i.raw,source:i.sk,uid:u}:delete o[u]})},
@@ -232,6 +234,16 @@ async function stocks(){const[d,c]=await Promise.all([J(RAW(SITE.stocks)+'data/b
  // the index tiles come from board.json "indices" with ranks 0.1, 0.2, 0.3, so they sort ahead of #1; they count towards the 20 (see STSET)
  const idx=hasS?Object.entries(d.indices||{}).filter(([,x])=>x&&x.p!=null&&x.rk!=null).map(([sym,x])=>({id:'stx'+sym.replace(/\W/g,''),src:'stocks',idx:1,raw:{...x,sym,idx:1},rank:x.rk,title:x.n||sym,ts:Date.parse(x.t)})).filter(x=>!isNaN(x.ts)):[];
  add([...idx,...board.map((x,k)=>({id:'st'+x.sym,src:'stocks',coin:x.coin,raw:{...x.st,sym:x.sym,rks:R.map(m=>m.get(x.sym)||0)},rank:k+1,title:((x.coin?x.sym.replace(/-USD$/,''):x.sym)+' '+(x.st.n||'')).trim(),ts:Date.parse(x.st.since)})).filter(x=>!isNaN(x.ts)).slice(0,Math.max(0,20-idx.length))])}
+// Futures: the Futures site's data/board.json. From each of Kalshi and Polymarket: the top 5 by volume plus the top 5 by 24-hour volume (the next one down when a future is on both lists) = 10 tiles each, 20 in all. Sports games are already left out of board.json.
+// These futures all came out long ago, so they have no date that means anything here: no 30-day window, and render() orders them by volume (Popular) or by 24-hour volume (Latest) instead of by date, and spreads them through the stream so they still take turns with the other sources.
+const FU_TOP=50;   // the Futures site's lists are each platform's top 50: a rank beyond that is not stored ("50+")
+async function futures(){const d=await J(RAW(SITE.futures)+'data/board.json');if(!d||!Array.isArray(d.futures))return;const out=[];
+ for(const p of['kalshi','polymarket']){const L=d.futures.filter(x=>x&&x.p==p&&x.id&&x.t),byV=L.filter(x=>x.rv).sort((a,b)=>a.rv-b.rv),by24=L.filter(x=>x.r24).sort((a,b)=>a.r24-b.r24),pick=[],seen=new Set();
+  for(const x of byV){if(pick.length>=5)break;pick.push(x);seen.add(x.id)}                          // top 5 by volume
+  for(const x of by24){if(pick.length>=10)break;if(!seen.has(x.id)){pick.push(x);seen.add(x.id)}}   // top 5 by 24-hour volume that are not already in
+  const pv=[...pick].sort((a,b)=>(b.v||0)-(a.v||0)),p24=[...pick].sort((a,b)=>(b.v24||0)-(a.v24||0)),k=p=='kalshi'?0:1;   // place inside the platform, by volume and by 24-hour volume
+  pick.forEach(x=>out.push({id:'fu'+x.id.replace(/\W/g,''),src:'futures',pf:p,raw:x,title:x.t,ts:now,fo:[pv.indexOf(x)*2+1+k,p24.indexOf(x)*2+1+k]}))}   // fo: sort key for Popular and for Latest (Kalshi #1, Polymarket #1, Kalshi #2 ...)
+ add(out)}
 const hid=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
 async function deals(){try{const seenD=new Set();const r=await fetch(RAW(SITE.deals)+'deals.xml?v='+Math.floor(now/9e5));const x=new DOMParser().parseFromString(await r.text(),'text/xml');
  const EX=new Map();try{const xr=new DOMParser().parseFromString(await(await fetch(RAW(SITE.deals)+'expired.xml?v='+Math.floor(now/9e5))).text(),'text/xml');xr.querySelectorAll('expiration').forEach(e=>{const t=(e.querySelector('title')?.textContent||'').trim(),rt=parseInt(e.querySelector('rating')?.textContent,10);if(t)EX.set(t,{expired:(e.querySelector('expired')?.textContent||'').trim().toLowerCase()==='true',rating:Number.isFinite(rt)?rt:null})})}catch{}   // expired.xml: which deals are expired + a fresher rating
@@ -523,8 +535,113 @@ diet:i=>{const meal=i.meal,src=DS.getMealSource(meal),desired=i.desired,pending=
 books:i=>{const it=i.raw,url=safeUrl(it.url);
  return`<article class="card"><div class="thumb-wrap ${i.f}">${url?`<a class="thumb-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${imgT(it.image)}</a>`:imgT(it.image)}${favT(i)}<div class="rank-pill">#${i.rank}</div></div><div class="body"><p class="title">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>`:esc(it.title)}</p>${it.author?`<p class="author">${esc(it.author)}</p>`:''}${dsc(i,esc(it.desc||'No description provided.'))}${baLinks(it,i.f)}<div class="meta"><span>${esc(fmtDate(it.date))}</span><span><b>Apple #${esc(it.metric)}</b> chart</span></div></div></article>`},
 stocks:i=>stkTile(i),
+futures:i=>futTile(i),
 software:i=>{const it=i.raw,S2=SW[i.f],url=safeUrl(it.url);
  return`<article class="card"><div class="thumb-wrap ${i.f}">${url?`<a class="thumb-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${imgT(it.image)}</a>`:imgT(it.image)}${favT(i)}<div class="rank-pill">#${i.rank}</div></div><div class="body"><p class="title">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>`:esc(it.title)}</p>${dsc(i,esc(it.desc||'No description provided.'))}<div class="sw-links">${url?`<a class="open-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><img class="open-ico" src="https://www.google.com/s2/favicons?domain=${S2.d}&sz=64" alt="" width="20" height="20" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">${S2.open} <span>\u2197</span></a>`:''}${S2.play?`<a class="open-link" href="${esc(playUrl(it))}" target="_blank" rel="noopener noreferrer" title="Search Google Play"><img class="open-ico" src="https://www.google.com/s2/favicons?domain=play.google.com&sz=64" alt="" width="20" height="20" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">Search Google Play <span>\u2197</span></a>`:''}</div><div class="meta"><span>${esc(fmtDate(it.date))}</span><span>${S2.m(it)}</span></div></div></article>`}};
+// Futures tile: same markup as the Futures site (css/futures.css is copied from it). The graph, bets, volumes and dates all come from board.json; the rank pill follows the sort (Latest = 24-hour volume rank, Popular = volume rank)
+const FU_PLAT = { kalshi: { name: 'Kalshi', domain: 'kalshi.com' }, polymarket: { name: 'Polymarket', domain: 'polymarket.com' } };
+const FU_LINE = ['#1B63E0', '#F08C00', '#1E9E5A', '#7B2CBF'];                                            // one color per bet: its dot, its bar and its line on the graph
+const FU_TINT = ['rgba(27,99,224,.13)', 'rgba(240,140,0,.15)', 'rgba(30,158,90,.13)', 'rgba(123,44,191,.12)'];
+const fuFavicon = d => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=128`;
+const fuAbbr = v => {                                                                                   // 1234567 -> 1.2M
+  if (v == null || !Number.isFinite(v)) return '—';
+  if (v < 1000) return String(Math.round(v));
+  for (const [d, s] of [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']]) {
+    const x = v / d;
+    if (x >= 0.9995) return s === 'K' ? Math.round(x) + s : x.toFixed(x >= 100 ? 0 : 1) + s;
+  }
+};
+const fuVol = (f, v) => (f.p === 'polymarket' ? '$' : '') + fuAbbr(v);                                 // Polymarket volume is US dollars, Kalshi's counts contracts
+const pctTxt = p => p == null ? '—' : p <= 0 ? '0%' : p < 1 ? '<1%' : p > 99 ? '>99%' : Math.round(p) + '%';                // a bet's chance, in percent
+const fuDShort = iso => {
+  const d = new Date(iso); if (isNaN(d)) return '—';
+  const s = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return d.getFullYear() === new Date().getFullYear() ? s : `${s} ’${String(d.getFullYear()).slice(2)}`;
+};
+const fuDLong = iso => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+const fuSpan = ms => {                                                                                // 3h, 34d, 11mo, 2.5y
+  const m = Math.round(ms / 60000); if (m < 60) return m + 'm';
+  const h = Math.round(m / 60); if (h < 24) return h + 'h';
+  const d = Math.round(h / 24); if (d < 60) return d + 'd';
+  const mo = Math.round(d / 30.44); if (mo < 24) return mo + 'mo';
+  return (d / 365.25).toFixed(1).replace(/\.0$/, '') + 'y';
+};
+const fuAgo = iso => { const t = Date.parse(iso); if (!Number.isFinite(t)) return ''; const ms = Date.now() - t; return ms < 60000 ? 'just now' : fuSpan(ms) + ' ago'; };
+const fuDue = iso => {
+  const t = Date.parse(iso); if (!Number.isFinite(t)) return '';
+  const ms = t - Date.now();
+  return Math.abs(ms) < 60000 ? 'due now' : ms > 0 ? 'in ' + fuSpan(ms) : 'ended ' + fuSpan(-ms) + ' ago';
+};
+
+function fuChart(f) {                                                                                 // the graph: how the chance (%) of the first bets moved, drawn as lines
+  const S = f.ch && Array.isArray(f.ch.s) ? f.ch.s.filter(s => s && Array.isArray(s.p) && s.p.length > 2) : [];
+  const vals = S.flatMap(s => s.p.filter(v => v != null));
+  if (!S.length || vals.length < 3) return '';
+  const W = 300, H = 150, T = 50, B = 26, n = S[0].p.length;
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const sp = Math.max(hi - lo, 12) * 1.25, mid = (hi + lo) / 2;
+  lo = mid - sp / 2; hi = mid + sp / 2;
+  if (lo < 0) { hi -= lo; lo = 0; }
+  if (hi > 100) { lo = Math.max(0, lo - (hi - 100)); hi = 100; }
+  const X0 = 8, X1 = W - 20, x = k => X0 + (k / (n - 1)) * (X1 - X0), y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const pct = (v, d) => (v / d * 100).toFixed(2) + '%';
+  let grid = '', lines = '', areas = '', dots = '';
+  [T, (T + H - B) / 2, H - B].forEach(g => { grid += `<line class="gl" x1="0" x2="${W}" y1="${g}" y2="${g}"/>`; });
+  S.forEach((s, j) => {
+    const idx = s.p.map((v, k) => v == null ? -1 : k).filter(k => k >= 0);
+    if (idx.length < 2) return;
+    const c = FU_LINE[s.i] || FU_LINE[j % 4], a = idx[0], b = idx[idx.length - 1];
+    const d = idx.map((k, q) => (q ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(s.p[k]).toFixed(1)).join('');
+    lines += `<path class="ln" d="${d}" stroke="${c}"/>`;
+    if (j === 0) areas += `<path class="ar" d="${d}L${x(b).toFixed(1)} ${H - B}L${x(a).toFixed(1)} ${H - B}Z" fill="${c}"/>`;
+    dots += `<span class="dotp" style="--c:${c};left:${pct(x(b), W)};top:${pct(y(s.p[b]), H)}"></span>`;
+  });
+  const label = S.map(s => (f.bets[s.i] || {}).l).filter(Boolean).join(' and ');
+  const days = f.ch.t0 && f.ch.t1 ? Math.max(1, Math.round((f.ch.t1 - f.ch.t0) / 86400)) : '';
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Chance (%) over time${label ? ' for ' + esc(label) : ''}${days ? ', last ' + days + ' days' : ''}">${grid}${areas}${lines}</svg>`
+    + `<span class="yl" style="top:${pct(T, H)};transform:translateY(-115%)">${Math.round(hi)}%</span><span class="yl" style="top:${pct(H - B, H)};transform:translateY(-115%)">${Math.round(lo)}%</span>`
+    + dots + `<div class="axis"><span>${f.ch.t0 ? fuDShort(f.ch.t0 * 1000) : ''}</span><span>now</span></div>`;
+}
+
+function fuThumb(f) {                                                                                 // graph where the image would be; the event photo (Polymarket) or the site logo when there is no graph yet
+  const g = fuChart(f);
+  if (g) return `<div class="thumb-wrap chart">${g}`;
+  const p = FU_PLAT[f.p] || { name: f.p || '', domain: '' }, img = f.img ? safeUrl(f.img) : '';
+  const logo = `<img class="logo" src="${esc(fuFavicon(p.domain))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'thumb-fallback',textContent:'${esc(p.name.slice(0, 2))}'}))">`;
+  return img ? `<div class="thumb-wrap photo"><img class="cover" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span class="nochart">No graph yet</span>`
+             : `<div class="thumb-wrap">${logo}<span class="nochart">No graph yet</span>`;
+}
+
+const fuRank = (r, top) => r ? '#' + r : (top || 50) + '+';                                              // rank on a platform's list, or 50+ when it is not in the top 50 of that list
+function futCard(f, o) {                                                                               // o: { fav, sort ('v' | 'v24' | 'new'), top, favHtml (optional: a ready-made star) }
+  const p = FU_PLAT[f.p] || { name: f.p || '', domain: '' }, url = f.url ? safeUrl(f.url) : '';
+  const lined = new Set(((f.ch && f.ch.s) || []).map(s => s.i));
+  const bets = (f.bets || []).slice(0, 4).map((b, i) =>
+    `<li style="--w:${Math.max(0, Math.min(100, b.p)).toFixed(1)}%${lined.has(i) ? `;--c:${FU_LINE[i]};--ct:${FU_TINT[i]}` : ''}"><i></i><span class="bl" title="${esc(b.l)}">${esc(b.l)}</span><b class="bp" title="${esc(b.p)}% chance">${pctTxt(b.p)}</b></li>`).join('');
+  const nb = f.nb || (f.bets || []).length;
+  const more = nb > (f.bets || []).length ? `top ${(f.bets || []).length} of ${nb} bets` : `${nb} bet${nb === 1 ? '' : 's'}`;
+  const title = url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Open on ${esc(p.name)}">${esc(f.t)}<span class="arrow" aria-hidden="true">↗</span></a>` : esc(f.t);
+  const soon = f.due && Date.parse(f.due) - Date.now() < 7 * 864e5 ? ' soon' : '';
+  return `<article class="card${f.ghost ? ' ghost' : ''}">
+    ${fuThumb(f)}
+      ${o.favHtml || `<label class="fav-toggle" title="Favorite"><input type="checkbox" class="fav-input" data-id="${esc(f.id)}" ${o.fav ? 'checked' : ''}><span class="fav-star">★</span></label>`}
+      <div class="rank-pill" title="Rank among ${esc(p.name)} futures by ${o.sort === 'v24' ? 'volume in the last 24 hours' : 'total volume'} (${o.top || 50}+ = outside the top ${o.top || 50})">${f.ghost ? '—' : fuRank(o.sort === 'v24' ? f.r24 : f.rv, o.top)}</div>
+    </div>
+    <div class="body">
+      <div class="ticker-row"><p class="fq">${title}</p><span class="kind ${esc(f.p)}">${esc(p.name)}</span></div>
+      <p class="name">${f.cat ? esc(f.cat) + ' · ' : ''}${more}</p>
+      <ul class="bets" aria-label="Top bets and their chance in percent">${bets}</ul>
+      <div class="chips">
+        <div class="chip" title="Volume traded since it opened${f.p === 'kalshi' ? ' (contracts: each pays $1 if it wins)' : ' (US dollars)'}. Rank on ${esc(p.name)}, ${o.top || 50}+ = outside the top ${o.top || 50}"><small>All time</small><span class="val">${fuVol(f, f.v)}</span><span class="rk${f.rv ? '' : ' soft'}">${f.ghost ? '—' : fuRank(f.rv, o.top)}</span></div>
+        <div class="chip" title="Volume traded in the last 24 hours${f.p === 'kalshi' ? ' (contracts: each pays $1 if it wins)' : ' (US dollars)'}. Rank on ${esc(p.name)}, ${o.top || 50}+ = outside the top ${o.top || 50}"><small>24 hours</small><span class="val">${fuVol(f, f.v24)}</span><span class="rk${f.r24 ? '' : ' soft'}">${f.ghost ? '—' : fuRank(f.r24, o.top)}</span></div>
+        <div class="chip" title="When trading closes${f.due ? ': ' + esc(fuDLong(f.due)) : ''}"><small>Due</small><span class="val">${f.due ? fuDShort(f.due) : '—'}</span><span class="rk soft${soon}">${f.due ? esc(fuDue(f.due)) : 'no date'}</span></div>
+      </div>
+      ${f.born ? `<p class="when" title="The day this future opened"><b>Open:</b> ${esc(fuDLong(f.born))} · ${esc(fuAgo(f.born))}</p>` : ''}
+      ${url ? `<div class="links" style="grid-template-columns:minmax(0,1fr)"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Open on ${esc(p.name)}"><img src="${esc(fuFavicon(p.domain))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${esc(p.name[0])}'))">View on ${esc(p.name)}<span class="arrow">↗</span></a></div>` : ''}
+    </div>
+  </article>`;
+}
+function futTile(i){return futCard(i.raw,{fav:isFav(i),favHtml:favT(i),sort:S.sort=='new'?'v24':'v',top:FU_TOP})}
 // ===== render =====
 const ago=t=>{const m=Math.round((t-now)/6e4),a=Math.abs(m);const s=a<60?a+'m':a<1440?Math.round(a/60)+'h':Math.round(a/1440)+'d';return m>0?'in '+s:s+' ago'};
 const SHEETS={};let READY=false;const BASE=new CSSStyleSheet();
@@ -534,8 +651,8 @@ const HOSTS=new Map();
 const SPAGE={cfb:'index.html',ncaamb:'ncaamb.html',nfl:'nfl.html',mlb:'mlb.html',nba:'nba.html',nhl:'nhl.html'};   // SportsDashboard page for each sport (college football is its index.html)
 const SPORTL={nfl:'NFL',cfb:'College Football',nhl:'NHL',nba:'NBA',mlb:'MLB',ncaamb:'College Basketball'};
 const SUBS={social_media:'Social Media',google:'Google',reddit:'Reddit',github:'GitHub',steam:'Steam',itunes:'App Store',books:'Books',audiobooks:'Audio Books',podcasts:'Podcasts'},SPN={cfb:'ncaaf'};
-const NAMES={movies:'Movies',music:'Music',software:'Software',books:'Books & Audio',stocks:'Stocks & Crypto',trends:'Trending Topics',deals:'Slickdeals',sports:'Sports',diet:'Single Man\u2019s Diet'};
-const subOf=i=>i.src=='trends'?SUBS[i.sk]:(i.src=='software'||i.src=='books')?SUBS[i.f]:i.src=='sports'?SPORTL[i.sport]:i.src=='diet'?(DS.getMealSource(i.meal)=='frozen'?'Frozen':'Fast Food'):i.src=='stocks'?(i.idx?'Index':i.coin?'Crypto':'Stock'):'';
+const NAMES={movies:'Movies',music:'Music',software:'Software',books:'Books & Audio',stocks:'Stocks & Crypto',futures:'Futures',trends:'Trending Topics',deals:'Slickdeals',sports:'Sports',diet:'Single Man\u2019s Diet'};
+const subOf=i=>i.src=='trends'?SUBS[i.sk]:(i.src=='software'||i.src=='books')?SUBS[i.f]:i.src=='sports'?SPORTL[i.sport]:i.src=='diet'?(DS.getMealSource(i.meal)=='frozen'?'Frozen':'Fast Food'):i.src=='stocks'?(i.idx?'Index':i.coin?'Crypto':'Stock'):i.src=='futures'?(i.pf=='kalshi'?'Kalshi':'Polymarket'):'';
 let tileDrag=null;const srcPtr=(sl,e)=>{const r=sl.getBoundingClientRect();return(r.width&&(e.clientX-r.left)/r.width>=.5)?'fast':'frozen'};
 function togDesc(d,b){if(!d)return;const open=d.classList.contains('clamp');d.classList.toggle('clamp',!open);
  if(b){b.textContent=open?'See less':'See more';open?EXP.add(b.dataset.more):EXP.delete(b.dataset.more)}}
@@ -569,10 +686,10 @@ function liveList(W){const lo=now-W,hi=now+Math.min(W,DAY/2),eod=new Date(now);e
  const DSET=new Set(ITEMS.filter(i=>i.src=='deals'&&(i.rank<=20||i.ts>=now-2*36e5)).map(i=>i.id));
  // Stocks & Crypto ignore the time window too: the 20 tiles (3 indexes + the top 17 of the All board) always show, even a stock or coin that has been on the board for more than 30 days
  const sIdx=ITEMS.filter(i=>i.src=='stocks'&&i.idx),STSET=new Set([...sIdx,...ITEMS.filter(i=>i.src=='stocks'&&!i.idx).sort((a,b)=>(a.rank||1e6)-(b.rank||1e6)).slice(0,Math.max(0,20-sIdx.length))].map(i=>i.id));
- const all=ITEMS.filter(i=>i.src=='sports'?(i.board&&i.pick&&i.ts>=lo&&i.ts<=eod.getTime()+DAY):i.src=='movies'?(i.rank!=null&&i.ts>=lo&&i.ts<=hi):i.src=='trends'?GSET.has(i.id):i.src=='deals'?DSET.has(i.id):i.src=='stocks'?STSET.has(i.id):(i.ts>=lo&&i.ts<=hi));
+ const all=ITEMS.filter(i=>i.src=='sports'?(i.board&&i.pick&&i.ts>=lo&&i.ts<=eod.getTime()+DAY):i.src=='movies'?(i.rank!=null&&i.ts>=lo&&i.ts<=hi):i.src=='trends'?GSET.has(i.id):i.src=='deals'?DSET.has(i.id):i.src=='stocks'?STSET.has(i.id):i.src=='futures'?true:(i.ts>=lo&&i.ts<=hi));
  all.push(...dietItems(lo,now+W,false));return all}
 // the header line: titles of what landed on the board in the last hour
-function ticker(){let L=liveList(36e5).filter(i=>!i.idx&&i.ts<=now&&i.ts>=now-36e5);if(!L.length)L=liveList(DAY).filter(i=>!i.idx&&i.ts<=now);
+function ticker(){let L=liveList(36e5).filter(i=>!i.idx&&i.src!='futures'&&i.ts<=now&&i.ts>=now-36e5);if(!L.length)L=liveList(DAY).filter(i=>!i.idx&&i.src!='futures'&&i.ts<=now);
  L.sort((a,b)=>b.ts-a.ts);const w=L.slice(0,40).map(i=>String(i.title||'').replace(/\s+/g,' ').trim().slice(0,44).toUpperCase()).filter(Boolean);
  if(!w.length)return;const t=w.join('  \u2605  ')+'  \u2605  ';if(t===ticker.last)return;ticker.last=t;const u=t.repeat(Math.max(1,Math.ceil(260/t.length)));document.getElementById('mq').textContent=u+u}
 function slope(){const hd=document.querySelector('.disco'),el=document.getElementById('slope');if(!hd||!el)return;
@@ -613,13 +730,18 @@ async function renderSoon(pre){const t=++LTOK;LOADING=1;showLoading();toControls
  await nextPaint();await new Promise(r=>setTimeout(r,120));   // 2. let it show for a moment, even when the draw itself would be quick
  if(t!==LTOK)return;const m=RENDERS;if(pre){try{await pre()}catch{}}   // pre (Favorites: fetch saved movies) draws by itself through add()
  if(t!==LTOK)return;LOADING=0;if(RENDERS===m)render();hideLoading();toControls()}   // 3. tiles come up
-function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),0);now=Date.now();const W=30*DAY0,lo=now-W,hi=now+Math.min(W,DAY/2),fav=S.tab=='fav';let all;
+function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),0);now=Date.now();
+ ITEMS.forEach(i=>{if(i.src=='futures'){const o=i.fo[S.sort=='new'?1:0];i.rank=o;i.ts=now-o}});   // Futures: Latest = 24-hour volume order, Popular = volume order (see futures()), not date order
+ const W=30*DAY0,lo=now-W,hi=now+Math.min(W,DAY/2),fav=S.tab=='fav';let all;
  if(fav)all=[...ITEMS,...extras(),...dietItems(lo,hi,true)].filter(i=>isFav(i)||(i.src=='diet'&&i.today)||(i.src=='sports'&&PS.hasAnyPick(i.sport,i.raw.id)));
  else all=liveList(W);
  all=all.filter(i=>!S.hide.includes(i.src));
  // nothing dated tomorrow shows in the Live stream until 6pm tonight (the page re-renders every minute, so it appears by itself at 6). Favorites always show everything saved.
  if(!fav&&new Date(now).getHours()<18){const a=new Date(now);a.setHours(0,0,0,0);a.setDate(a.getDate()+1);const b=new Date(a);b.setDate(b.getDate()+1);all=all.filter(i=>!(i.ts>=a.getTime()&&i.ts<b.getTime()))}
- if(S.sort=='new'){all.sort((a,b)=>b.ts-a.ts);all=mixBlocks(all)}
+ if(S.sort=='new'){
+  {const fu=all.filter(i=>i.src=='futures').sort((a,b)=>a.rank-b.rank),rest=all.filter(i=>i.src!='futures').sort((a,b)=>b.ts-a.ts),G=Math.max(1,new Set(rest.map(i=>i.src)).size);
+   fu.forEach((i,k)=>{const nb=rest[Math.min(rest.length-1,(k+1)*G-1)];i.ts=(nb?nb.ts:now)-k/1000})}   // Futures: spread through the stream, in 24-hour volume order (see futures())
+  all.sort((a,b)=>b.ts-a.ts);all=mixBlocks(all)}
  else{const dI=all.filter(i=>i.src=='diet'),cl=[...dI].sort((a,b)=>Math.abs(a.ts-now)-Math.abs(b.ts-now))[0],dk=x=>x===cl?-1:x.ts>cl.ts?x.ts-cl.ts:1e13+(cl.ts-x.ts);   // closest meal first (before or after now), then forward in time only; earlier meals trail
   dI.sort((a,b)=>dk(a)-dk(b)).forEach((x,k)=>{x.rk=k+1});all.forEach(i=>{if(i.src!='diet')i.rk=i.rank||1e6});
   all.sort((a,b)=>a.rk-b.rk||b.ts-a.ts);all=mix(all,blockKey(now))}   // ranking order inside each source (the most recent wins a tie); the sources take turns, reshuffled every 4 hours
@@ -636,7 +758,7 @@ function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),
 function ui(){const btn=(a,k,v,n)=>`<button class="tab ${S[k]==v?'on':''}" data-${a}="${v}">${n}</button>`;
  document.getElementById('tabs').innerHTML=[['live','Live stream'],['fav','Favorites']].map(([v,n])=>btn('tab','tab',v,n)).join('');
  document.getElementById('sorts').innerHTML=SORTS.map(([v,n])=>btn('sort','sort',v,n)).join('');
- document.getElementById('srcs').innerHTML=['sports','movies','music','diet','stocks','books','trends','deals','software'].map((k,n)=>`<button class="chip2 ${S.hide.includes(k)?'':'on'}" data-hide="${k}"${S.hide.includes(k)?'':` style="background:${COLORS[k]}"`}>${({deals:'Deals',diet:'Diet'})[k]||NAMES[k]}</button>`).join('');}
+ document.getElementById('srcs').innerHTML=['sports','movies','music','deals','software','futures','books','trends','stocks','diet'].map((k,n)=>`<button class="chip2 ${S.hide.includes(k)?'':'on'}" data-hide="${k}"${S.hide.includes(k)?'':` style="background:${COLORS[k]}"`}>${({deals:'Deals',diet:'Diet'})[k]||NAMES[k]}</button>`).join('');}
 document.addEventListener('click',e=>{const t=e.target,d=t.dataset;if(!d)return;let ch=0,pre=null;
  if(d.tab){S.tab=d.tab;sc('ts_tab',S.tab);ch=1;if(S.tab=='fav'&&!BOOT)pre=favMovies}
  if(d.sort){S.sort=d.sort;sc('ts_sort2',S.sort);ch=1}
@@ -657,7 +779,7 @@ function siteTop(){const f=sv.firstElementChild;if(!f)return;
  if(f._coop){try{f.contentWindow.postMessage({tsEmbed:1,type:'top'},new URL(f.dataset.u).origin)}catch{}return}   // ts-embed.js in the site scrolls it
  try{f.contentWindow.scrollTo({top:0,behavior:'smooth'})}catch{}}   // a same-origin frame without ts-embed.js is scrolled directly
 // each site's own mobile scale (its viewport tag's initial-scale), vs this page's 1.0
-const SITEBG={movies:'#FFFFFF',music:'#FFFFFF',software:'#FFFFFF',books:'#FFFFFF',stocks:'#FFFFFF',trends:'#FFFFFF',deals:'#FFFFFF',sports:'#0d1322',diet:'#EEF2F0'},paint=c=>{document.documentElement.style.background=document.body.style.background=c||''};   // each site's own page color fills the strip under the slope, so the page drops in below it seamlessly
+const SITEBG={movies:'#FFFFFF',music:'#FFFFFF',software:'#FFFFFF',books:'#FFFFFF',stocks:'#FFFFFF',futures:'#FFFFFF',trends:'#FFFFFF',deals:'#FFFFFF',sports:'#0d1322',diet:'#EEF2F0'},paint=c=>{document.documentElement.style.background=document.body.style.background=c||''};   // each site's own page color fills the strip under the slope, so the page drops in below it seamlessly
 // banner scroll-away: plain top / margin offsets (no transforms or custom properties, which iOS Safari mishandles together with clip-path)
 const shiftHdr=px=>{const hd=document.querySelector('.disco'),b=document.getElementById('burger'),m=document.getElementById('menu'),t=px?-px+'px':'';
  hd.style.top=t;b&&(b.style.marginTop=t);m&&(m.style.marginTop=t)};
@@ -666,7 +788,7 @@ const fitView=()=>{const hd=document.querySelector('.disco');document.body.class
 const sportsBg=()=>{try{
  if(TSB.on){let t=TSB.get('fb_theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';return t==='light'?'#f5f7fc':'#0d1322'}   // trendslope.com: the frame's theme lives in marcitech storage, read through the bridge
  return getEffectiveTheme()==='light'?'#f5f7fc':'#0d1322'}catch{return '#0d1322'}};   // Sports follows its own dark/light choice (same fb_theme setting, same origin)
-const SITESCALE={movies:.8,music:.8,software:.8,books:.62,stocks:.75,trends:.75,deals:.6,sports:.85,diet:1},PSCALE=1,isMob=()=>matchMedia('(hover:none) and (pointer:coarse) and (max-width:700px)').matches;   // scaling is for phones only, never desktop
+const SITESCALE={movies:.8,music:.8,software:.8,books:.62,stocks:.75,futures:.75,trends:.75,deals:.6,sports:.85,diet:1},PSCALE=1,isMob=()=>matchMedia('(hover:none) and (pointer:coarse) and (max-width:700px)').matches;   // scaling is for phones only, never desktop
 function openSite(key,sub){location.hash='#/'+key+(sub?'/'+sub:'')}
 // a fresh iframe each time (its first load replaces the blank page instead of adding browser-history steps)
 function showSite(key,sub){const url=SITEURL(key,sub);if(!document.body.classList.contains('site-mode')){MAINY=scrollY;document.body.classList.add('site-mode')}
@@ -675,7 +797,7 @@ function showSite(key,sub){const url=SITEURL(key,sub);if(!document.body.classLis
   const sk=(mobile&&s&&Math.abs(k-1)>.01)?k:1;f._sk=sk;
   cancelAnimationFrame(FOLLOW);
   f.addEventListener('load',()=>{try{if(f._coop)return;const w=f.contentWindow,hd=document.querySelector('.disco'),root=w.document.documentElement;
-   const onBody=['movies','music','software','books','stocks','trends','deals'].includes(key),tgt=onBody?w.document.body:root,base=onBody?(parseFloat(w.getComputedStyle(tgt).paddingTop)||0):0;   // those sites paint their slight blue glow on <body>, so the space under the banner goes on <body> too (on <html> it would show plain white)
+   const onBody=['movies','music','software','books','stocks','futures','trends','deals'].includes(key),tgt=onBody?w.document.body:root,base=onBody?(parseFloat(w.getComputedStyle(tgt).paddingTop)||0):0;   // those sites paint their slight blue glow on <body>, so the space under the banner goes on <body> too (on <html> it would show plain white)
    const pad=()=>{const extra=document.body.dataset.site=='diet'?(slope.rise||0):0;tgt.style.paddingTop=(base+(hd.offsetHeight-extra)/sk)+'px'};   // the site starts just under the banner...
    pad();addEventListener('resize',pad);f._unpad=()=>{removeEventListener('resize',pad);tgt.style.paddingTop=''};
    cancelAnimationFrame(FOLLOW);
@@ -689,7 +811,7 @@ function showMain(){if(!document.body.classList.contains('site-mode'))return;doc
 const DBG=/[?&]tsdebug/.test(location.search);let dbgEl;const dbg=t=>{if(!DBG)return;if(!dbgEl){dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;left:6px;top:14px;z-index:99999;background:#000c;color:#0f0;font:11px/1.3 monospace;padding:4px 7px;border-radius:6px;max-width:92vw;pointer-events:none';document.body.appendChild(dbgEl)}dbgEl.dataset.t=t;dbgEl.textContent=t+' | '+viewInfo()};
 const viewInfo=()=>{const p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(p);const sb=getComputedStyle(p).paddingBottom;p.remove();const vv=window.visualViewport;return 'inner '+innerWidth+'x'+innerHeight+(vv?' vv '+Math.round(vv.height):'')+' screen '+screen.height+' safeB '+sb+' cover '+(/viewport-fit=cover/.test(document.querySelector('meta[name=viewport]').content)?'yes':'NO')+' scrollY '+Math.round(scrollY)};
 if(DBG){addEventListener('scroll',()=>{if(dbgEl)dbgEl.textContent=dbgEl.dataset.t+' | '+viewInfo()},{passive:true})}
-const ONBODY=['movies','music','software','books','stocks','trends','deals'];
+const ONBODY=['movies','music','software','books','stocks','futures','trends','deals'];
 function sendPad(){const f=sv.firstElementChild;if(!f||!f._coop)return;const hd=document.querySelector('.disco'),key=document.body.dataset.site,extra=key=='diet'?(slope.rise||0):0;
  try{f.contentWindow.postMessage({tsEmbed:1,type:'pad',px:Math.max(0,hd.offsetHeight-extra)/(f._sk||1),onBody:ONBODY.includes(key),fill:key=='sports'?'var(--bg)':'',dbg:DBG},new URL(f.dataset.u).origin)}catch{}}
 // the site in the frame says which page it is on (ts-embed.js puts its path in every hello). Keep the address on that page, so a refresh or a copied link opens the same one (#/sports/nhl.html, #/sports/nba.html ...).
@@ -739,5 +861,5 @@ addEventListener('load',kick);addEventListener('pageshow',kick);document.addEven
 document.fonts&&document.fonts.ready.then(()=>{slope();kick();fitSoon()});[300,1200,3000].forEach(ms=>setTimeout(slope,ms));
 addEventListener('storage',render);setInterval(render,9e5);
 showLoading();sheets();const bootDone=()=>{if(!BOOT)return;BOOT=false;render();kick()};
-Promise.allSettled([()=>TSB.ready,movies,music,software,booksAudio,stocks,deals,sports,trends,diet,scores].map(f=>{try{return Promise.resolve(f())}catch(e){return Promise.resolve()}})).then(()=>{bootDone();SETTLED=true;ORD={};render()});setTimeout(bootDone,8000);   // first draw when everything has arrived (or after 8s)
+Promise.allSettled([()=>TSB.ready,movies,music,software,booksAudio,stocks,futures,deals,sports,trends,diet,scores].map(f=>{try{return Promise.resolve(f())}catch(e){return Promise.resolve()}})).then(()=>{bootDone();SETTLED=true;ORD={};render()});setTimeout(bootDone,8000);   // first draw when everything has arrived (or after 8s)
 </script></body></html>

@@ -5,7 +5,7 @@
 const NEW_URL='https://www.trendslope.com/';
 const BRIDGE='https://marcitech.is-a.dev/bridge.html';
 const AUTO_FROM=Date.parse('2027-01-01');   // on/after this date the old site transfers + redirects without asking
-const KEYS=['movies_favs','music_favs','stocks_favs','software_favs2','ba_favs','trending_favorites','slickdeals_favorites','singleManSavedWeeks','singleManCurrentWeek','singleManFormData'];
+const KEYS=['movies_favs','music_favs','stocks_favs','futures_favs','software_favs2','ba_favs','trending_favorites','slickdeals_favorites','singleManSavedWeeks','singleManCurrentWeek','singleManFormData'];
 const okKey=k=>KEYS.includes(k)||k.startsWith('fb_');
 const H=location.hostname, NEW=/(^|\.)trendslope\.com$/.test(H), OLD=/(^|\.)marcitech\.is-a\.dev$/.test(H);
 const T=window.TSB={on:NEW,M:new Map()};
