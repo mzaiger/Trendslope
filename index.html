@@ -332,8 +332,8 @@ const rel=iso=>{const t=Date.parse(iso);if(isNaN(t))return'\u2014';const m=Math.
 const favT=i=>`<label class="fav-toggle" title="Favorite"><input type="checkbox" class="fav-input" data-id="${esc(i.id)}" ${isFav(i)?'checked':''}><span class="fav-star">\u2605</span></label>`;
 const FB='onerror="this.outerHTML=\'<div class=&quot;thumb-fallback&quot;>No Image</div>\'"';
 const imgT=u=>{u=safeUrl(u);return u?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" ${FB}>`:'<div class="thumb-fallback">No Image</div>'};
-// Social Media and Reddit tiles with no image (none in the JSON, it fails to load, or it is a tiny placeholder under 100px) show their local default picture (SocialMedia.png / Reddit.png), same as the TrendingTopics site
-const DEFIMG={social_media:'SocialMedia.png',reddit:'Reddit.png'};
+// Social Media, Google and Reddit tiles with no image (none in the JSON, it fails to load, or it is a tiny placeholder under 100px) show their local default picture (SocialMedia.png / Google.png / Reddit.png), same as the TrendingTopics site
+const DEFIMG={social_media:'SocialMedia.png',google:'Google.png',reddit:'Reddit.png'};
 const imgD=(u,f)=>{u=safeUrl(u);return`<img src="${esc(u||f)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if(this.naturalWidth&lt;100&amp;&amp;this.naturalHeight&lt;100)this.onerror()" onerror="${u?`this.onerror=null;this.src='${f}'`:`this.outerHTML='<div class=&quot;thumb-fallback&quot;>No Image</div>'`}">`};
 const TS={social_media:{l:'Social Media',o:'Search posts \u2197'},google:{l:'Google',o:'Search Google \u2197',d:'google.com'},reddit:{l:'Reddit',o:'Open on Reddit \u2197',d:'reddit.com'}};
 // Trending tiles: Google / Reddit favicon links, and five favicon-only network searches on Social Media tiles (same as the TrendingTopics site)
