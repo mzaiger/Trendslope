@@ -59,6 +59,12 @@ main { max-width:1700px; margin:0 auto; padding:0 24px 60px; }
 .chip .pct { font-size:11.5px; font-weight:600; }
 .chip .rk { display:block; margin-top:auto; padding-top:5px; border-top:1px solid var(--line); font-size:16px; font-weight:700; color:var(--text); }
 .why { font-size:12.5px; line-height:1.4; color:var(--text); margin:0 0 10px; }
+.range { margin:0 0 10px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; }
+.range .rl, .range .rv { display:flex; justify-content:space-between; gap:6px; }
+.range .rl { font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-dim); }
+.range .rv { font-weight:600; color:var(--text); }
+.range .bar { position:relative; height:4px; margin:5px 0; border-radius:2px; background:var(--line); }
+.range .bar i { position:absolute; top:50%; width:10px; height:10px; margin:-5px 0 0 -5px; box-sizing:border-box; border-radius:50%; background:var(--blue); border:2px solid var(--bg); }
 .when { font-family:'IBM Plex Mono',monospace; font-size:11.5px; font-weight:400; color:var(--text-dim); margin:8px 0 0; }
 .up { color:var(--up); } .down { color:var(--down); }
 .links { display:grid; gap:6px; width:100%; margin-top:6px; margin-top:auto; padding-top:6px; }
