@@ -113,7 +113,7 @@ body.site-mode #back{display:flex}
  .mono{font-size:10.2px}
  .btn{font-size:10.2px;padding:5px 9px}
  .srcs{gap:4px}
- .chip2{font-size:9px;padding:3px 7px;letter-spacing:.03em;flex:0 0 auto;text-align:center}
+ .chip2{font-size:11px;padding:3px 6px;letter-spacing:.01em;flex:0 0 auto;text-align:center}
  .srcbr{display:none}   /* phones: chips wrap naturally onto the next line, no forced break */
 }
 .loading{grid-column:1/-1;text-align:center;padding:90px 0 120px;font:600 18px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);animation:ldpulse 1.2s ease-in-out infinite}
@@ -131,7 +131,7 @@ body.site-mode #back{display:flex}
 </header>
 <button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
 <nav id="menu" aria-label="Sites">
- <a href="#/sports"><i style="background:#1B63E0"></i>Sports</a><a href="#/movies"><i style="background:#F08C00"></i>Movies</a><a href="#/music"><i style="background:#E0359B"></i>Music</a><a href="#/deals"><i style="background:#D9480F"></i>Slickdeals</a><a href="#/software"><i style="background:#0B7285"></i>Software</a><a href="#/futures"><i style="background:#ED1C24"></i>Futures</a><a href="#/books"><i style="background:#8D5524"></i>Books &amp; Audio</a><a href="#/trends"><i style="background:#7B2CBF"></i>Trending Topics</a><a href="#/stocks"><i style="background:#4338CA"></i>Stocks &amp; Crypto</a><a href="#/diet"><i style="background:#1E9E5A"></i>Diet</a>
+ <a href="#/sports"><i style="background:#1B63E0"></i>Sports</a><a href="#/movies"><i style="background:#F08C00"></i>Movies</a><a href="#/music"><i style="background:#E0359B"></i>Music</a><a href="#/deals"><i style="background:#D9480F"></i>Slickdeals</a><a href="#/software"><i style="background:#0B7285"></i>Software</a><a href="#/futures"><i style="background:#ED1C24"></i>Futures</a><a href="#/books"><i style="background:#8D5524"></i>Books &amp; Audio</a><a href="#/trends"><i style="background:#7B2CBF"></i>Trending Topics</a><a href="#/stocks"><i style="background:#4338CA"></i>Stocks &amp; Crypto</a><a href="#/diet"><i style="background:#1E9E5A"></i>Single Man's Diet</a>
 </nav>
 <div id="siteview"></div>
 <button id="totop" type="button" aria-label="Jump back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg> Top</button>
@@ -234,14 +234,50 @@ async function stocks(){const[d,c]=await Promise.all([J(RAW(SITE.stocks)+'data/b
  // the index tiles come from board.json "indices" with ranks 0.1, 0.2, 0.3, so they sort ahead of #1; they count towards the 20 (see STSET)
  const idx=hasS?Object.entries(d.indices||{}).filter(([,x])=>x&&x.p!=null&&x.rk!=null).map(([sym,x])=>({id:'stx'+sym.replace(/\W/g,''),src:'stocks',idx:1,raw:{...x,sym,idx:1},rank:x.rk,title:x.n||sym,ts:Date.parse(x.t)})).filter(x=>!isNaN(x.ts)):[];
  add([...idx,...board.map((x,k)=>({id:'st'+x.sym,src:'stocks',coin:x.coin,raw:{...x.st,sym:x.sym,rks:R.map(m=>m.get(x.sym)||0)},rank:k+1,title:((x.coin?x.sym.replace(/-USD$/,''):x.sym)+' '+(x.st.n||'')).trim(),ts:Date.parse(x.st.since)})).filter(x=>!isNaN(x.ts)).slice(0,Math.max(0,20-idx.length))])}
-// Futures: the Futures site's data/board.json. From each of Kalshi and Polymarket: the top 5 by volume plus the top 5 by 24-hour volume (the next one down when a future is on both lists) = 10 tiles each, 20 in all. Sports games are already left out of board.json.
-// These futures all came out long ago, so they have no date that means anything here: no 30-day window, and render() orders them by volume (Popular) or by 24-hour volume (Latest) instead of by date, and spreads them through the stream so they still take turns with the other sources.
+// Futures: the Futures site's data/board.json. From each of Kalshi and Polymarket: the top 5 by volume plus the top 5 by 24-hour volume = 10 tiles each, 20 in all (a future that is on both lists, or that is the same as one already chosen, is skipped: see fuPick). Sports games are already left out of board.json.
+// These futures all opened long ago, so they have no date that means anything here: no 30-day window, and render() orders them by volume (Popular) or by 24-hour volume (Latest) instead of by date, and spreads them through the stream so they still take turns with the other sources.
+// Duplicate futures. The same future is often on both platforms ("2028 Democratic presidential nominee" and "Democratic Presidential Nominee 2028"), and Trendslope should show it once. Two futures count as the same when
+//  1. their numbers and month names agree: a December and a January decision, 2028 and 2032, $100k and $150k, or an H100 and an H200 are different futures; and
+//  2. their titles are a close fuzzy match (share of matching words, 80% or more), or a looser match (55%+) that also has at least 3 bet names in common, like the same candidates or teams.
+// Two futures on the same platform only count as the same when the titles are all but identical (95%+): one platform lists related but different markets ("Pro Football Champion" and "Pro Football Championship Outcome").
+// A word matches another when it is equal, one starts the other ("win" / "winner", "fed" / "federal"), or the spelling is close ("democratic" / "democrats"). Small words ("the", "will", "who"...) are ignored.
+const FU_STOP=new Set('a an the of in on at by for to be is are was were will would who whom what which when where how does do did has have with and or as from than that this these those it its if after before during into over under per vs versus'.split(' '));
+const FU_MONTHS=new Set('january february march april may june july august september october november december'.split(' '));
+const FU_ALIAS={jan:'january',feb:'february',mar:'march',apr:'april',jun:'june',jul:'july',aug:'august',sep:'september',sept:'september',oct:'october',nov:'november',dec:'december',btc:'bitcoin',eth:'ethereum',gop:'republican',dem:'democratic',dems:'democratic',potus:'president'};
+const FU_GENERIC=new Set('yes no other others none any neither over under'.split(' '));
+const fuNum=t=>/^\d/.test(t);
+const fuToks=s=>String(s||'').toLowerCase().replace(/u\.s\.(a\.)?/g,'us').replace(/(\d),(?=\d{3})/g,'$1').replace(/[^a-z0-9]+/g,' ').split(' ').filter(t=>t&&(t.length>1||fuNum(t)))
+ .map(t=>FU_ALIAS[t]||(/^champ|^victor/.test(t)?'win':/^nomin/.test(t)?'nominee':t)).filter(t=>!FU_STOP.has(t));
+function fuLev(a,b){let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}return p[b.length]}
+function fuTokEq(a,b){if(a===b)return true;if(fuNum(a)||fuNum(b))return false;const s=a.length<b.length?a:b,l=s===a?b:a;
+ if(s.length>=3&&l.startsWith(s)&&l.length-s.length<=4)return true;     // win / winner, fed / federal, president / presidential
+ return s.length>=5&&1-fuLev(a,b)/l.length>=.8}                         // election / elections, democratic / democrats
+function fuDice(A,B){if(!A.length||!B.length)return 0;const used=B.map(()=>false);let m=0;for(const a of A){const j=B.findIndex((b,k)=>!used[k]&&fuTokEq(a,b));if(j>=0){used[j]=true;m++}}return 2*m/(A.length+B.length)}
+const fuLabs=x=>(x.bets||[]).map(b=>fuToks(b.l).filter(t=>!fuNum(t)&&!FU_GENERIC.has(t))).filter(a=>a.length);
+const fuLabEq=(a,b)=>fuTokEq(a[a.length-1],b[b.length-1])||fuDice(a,b)>=.8||(a.length==1&&b.some(t=>fuTokEq(a[0],t)))||(b.length==1&&a.some(t=>fuTokEq(b[0],t)));
+function fuLabelMatches(x,y){const A=fuLabs(x),B=fuLabs(y);let m=0;for(const a of A)if(B.some(b=>fuLabEq(a,b)))m++;return{m,n:Math.min(A.length,B.length)}}
+const fuYear=t=>/^(19|20)\d\d$/.test(t),fuHasNum=t=>/\d/.test(t),fuSet=(T,f)=>new Set(T.filter(f)),fuSameSet=(p,q)=>p.size==q.size&&[...p].every(v=>q.has(v));
+function fuSim(x,y){const A=fuToks(x.t),B=fuToks(y.t);if(!A.length||!B.length)return{same:false,t:0};
+ const ya=fuSet(A,fuYear),yb=fuSet(B,fuYear),ma=fuSet(A,t=>FU_MONTHS.has(t)),mb=fuSet(B,t=>FU_MONTHS.has(t));
+ if(ya.size&&yb.size&&!fuSameSet(ya,yb))return{same:false,t:0,why:'year'};                                                          // 2028 / 2032 (a year on one side only is fine: "Pro Football Champion" / "Pro Football: 2027 Champion")
+ if(ma.size&&mb.size&&!fuSameSet(ma,mb))return{same:false,t:0,why:'month'};                                                        // December / January
+ if(!fuSameSet(fuSet(A,t=>fuHasNum(t)&&!fuYear(t)),fuSet(B,t=>fuHasNum(t)&&!fuYear(t))))return{same:false,t:0,why:'number'};     // $100k / $150k, H100 / H200, "December 8" / "December"
+ const t=fuDice(A,B);
+ if(x.p==y.p)return{same:t>=.95,t};                                   // on the same platform two futures are only the same when the titles are all but identical
+ if(t>=.8)return{same:true,t};
+ if(t>=.55){const{m,n}=fuLabelMatches(x,y);if(m>=3&&m/n>=.75)return{same:true,t,labels:m+'/'+n}}
+ return{same:false,t}}
+const fuSame=(x,y)=>fuSim(x,y).same;
+// Which futures Trendslope shows: the top 5 by volume on each platform, then the next ones by 24-hour volume until each platform has 10. A future that is the same as one already chosen is skipped
+// and the next one down takes its place, so there are still 10 per platform. Candidates are taken in rank order (Kalshi first on a tie), so when both platforms have the same future, the better-ranked one stays.
+function fuPick(L){L=(L||[]).filter(x=>x&&x.id&&x.t&&(x.p=='kalshi'||x.p=='polymarket'));const chosen=[],cnt={kalshi:0,polymarket:0},K=p=>p=='kalshi'?0:1;
+ const take=(list,cap)=>{for(const x of list)if(cnt[x.p]<cap&&!chosen.includes(x)&&!chosen.some(c=>fuSame(c,x))){chosen.push(x);cnt[x.p]++}};
+ take(L.filter(x=>x.rv).sort((a,b)=>a.rv-b.rv||K(a.p)-K(b.p)),5);
+ take(L.filter(x=>x.r24).sort((a,b)=>a.r24-b.r24||K(a.p)-K(b.p)),10);
+ return chosen}
 const FU_TOP=50;   // the Futures site's lists are each platform's top 50: a rank beyond that is not stored ("50+")
-async function futures(){const d=await J(RAW(SITE.futures)+'data/board.json');if(!d||!Array.isArray(d.futures))return;const out=[];
- for(const p of['kalshi','polymarket']){const L=d.futures.filter(x=>x&&x.p==p&&x.id&&x.t),byV=L.filter(x=>x.rv).sort((a,b)=>a.rv-b.rv),by24=L.filter(x=>x.r24).sort((a,b)=>a.r24-b.r24),pick=[],seen=new Set();
-  for(const x of byV){if(pick.length>=5)break;pick.push(x);seen.add(x.id)}                          // top 5 by volume
-  for(const x of by24){if(pick.length>=10)break;if(!seen.has(x.id)){pick.push(x);seen.add(x.id)}}   // top 5 by 24-hour volume that are not already in
-  const pv=[...pick].sort((a,b)=>(b.v||0)-(a.v||0)),p24=[...pick].sort((a,b)=>(b.v24||0)-(a.v24||0)),k=p=='kalshi'?0:1;   // place inside the platform, by volume and by 24-hour volume
+async function futures(){const d=await J(RAW(SITE.futures)+'data/board.json');if(!d||!Array.isArray(d.futures))return;const out=[],chosen=fuPick(d.futures);
+ for(const p of['kalshi','polymarket']){const pick=chosen.filter(x=>x.p==p),pv=[...pick].sort((a,b)=>(b.v||0)-(a.v||0)),p24=[...pick].sort((a,b)=>(b.v24||0)-(a.v24||0)),k=p=='kalshi'?0:1;   // place inside the platform, by volume and by 24-hour volume
   pick.forEach(x=>out.push({id:'fu'+x.id.replace(/\W/g,''),src:'futures',pf:p,raw:x,title:x.t,ts:now,fo:[pv.indexOf(x)*2+1+k,p24.indexOf(x)*2+1+k]}))}   // fo: sort key for Popular and for Latest (Kalshi #1, Polymarket #1, Kalshi #2 ...)
  add(out)}
 const hid=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
