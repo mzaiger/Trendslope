@@ -5,6 +5,7 @@
 <link rel="icon" type="image/gif" href="favicon.gif">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;900&family=Permanent+Marker&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/fonts.css">
 <style>
 :root{--rise:clamp(18px,4vw,32px);--bg:#fff;--panel:#F2F7FD;--line:#D9E5F2;--text:#10233F;--dim:#64798E;--blue:#1B63E0;--radius:10px}
@@ -18,7 +19,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes twinkle{50%{opacity:.15}}
 .hero{position:relative;max-width:1700px;margin:0 auto;padding:18px 24px 10px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .hero img{width:240px;max-width:44vw;height:auto;border-radius:14px;border:3px solid #00ffd0;box-shadow:0 0 24px #ff2fa0,0 0 8px #00ffd0;transform:rotate(-3deg)}
-h1{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(40px,9vw,84px);line-height:.9;margin:0;letter-spacing:.03em;text-shadow:3px 3px 0 #ff2fa0,6px 6px 0 #1B63E0,0 0 28px #fff8}
+h1{font-family:'Press Start 2P','Courier New',monospace;font-weight:400;text-transform:uppercase;font-size:clamp(40px,9vw,84px);line-height:1;margin:0;letter-spacing:.02em;color:#fff;-webkit-text-stroke:.055em #fff;text-shadow:.04em .04em 0 #f2429f,.08em .08em 0 #f2429f,.12em .12em 0 #f2429f}   /* 8-bit arcade name: white pixel letters with a stacked pink drop shadow */
 .tag{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin:10px 0 0;color:#00ffd0}
 .slope{position:absolute;left:0;bottom:6px;height:30px;line-height:30px;transform-origin:0 100%;white-space:nowrap;overflow:hidden;z-index:2;pointer-events:none}
 .slope .tr{display:inline-block;font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.22em;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.4)}   /* scrolled by script (see marquee) */
@@ -50,7 +51,7 @@ main{max-width:1700px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right
 .daydiv{grid-column:1/-1;margin-top:14px;padding:7px 16px;border-radius:10px;color:#fff;font-family:Oswald,sans-serif;font-weight:600;font-size:14px;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(100deg,#2a0a4a,#6a11cb 45%,#ff2fa0);box-shadow:0 2px 10px rgba(106,17,203,.25)}
 .daydiv small{font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;opacity:.8;margin-left:10px;font-size:11px;text-transform:none}
 .srcs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
-@media(min-width:701px){#menu{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 330px)}}
+@media(min-width:701px){#menu{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 400px)}}
 .chip2{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--dim);border-radius:999px;padding:4px 13px;font:600 12px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase}
 .chip2.on{color:#fff;border-color:transparent}.srcbr{display:none}
 
@@ -87,7 +88,15 @@ body.site-mode .disco{flex:none}
 .disco{padding-bottom:calc(var(--rise) + 32px)}
 .disco .hero{padding:8px 16px 0;gap:12px;flex-wrap:nowrap}
 .disco .hero img{width:84px;max-width:84px;border-width:2px;box-shadow:0 0 14px #ff2fa0}
-.disco h1{font-size:clamp(24px,6vw,40px);text-shadow:2px 2px 0 #ff2fa0,3px 3px 0 #1B63E0}
+.disco h1{font-size:clamp(22px,4vw,34px)}
+@media(min-width:1280px){.disco h1{font-size:clamp(20px,calc(2.9vw - 13px),34px)}}
+.hud{display:flex;align-items:center;gap:10px;margin:5px 0 0;min-height:10px;font-family:'Press Start 2P','Courier New',monospace;font-size:10px;line-height:10px;letter-spacing:.02em;color:#fff;white-space:nowrap;text-shadow:1px 1px 0 #f2429f}
+.hud b{font-weight:400;color:#ffe45e}.hud.pop b{color:#fff}
+.hud .hh{display:inline-flex;align-items:center;gap:3px}
+.hud svg{width:12px;height:10.3px;display:block;shape-rendering:crispEdges}
+.gover{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;background:#2a0a4a;color:#fff;border:2px solid #f2429f;padding:9px 12px;font:8px/1.5 'Press Start 2P','Courier New',monospace;letter-spacing:.04em;text-align:center;box-shadow:3px 3px 0 #f2429f;max-width:92vw}.gover[hidden]{display:none}
+@media(min-width:1280px){.hud{font-size:10px}}
+
 .disco .tag{display:none}
 body.site-mode #siteview{display:block;position:fixed;left:0;right:0;top:0;bottom:0;overflow:hidden}   /* the site fills the whole screen; the banner sits on top and scrolls away */
 body.site-mode.xo #siteview{top:var(--vt,0px)}   /* cross-origin (trendslope.com): the page can't pad the frame or follow its scroll, so the frame starts under a slim banner instead */
@@ -101,7 +110,8 @@ body.site-mode #back{display:flex}
  .disco{padding-bottom:30px}
  .disco .hero{padding:9px 52px 9px 14px;gap:10px;min-height:58px}
  .disco .hero img{width:60px;max-width:60px;border-width:2px;border-radius:8px;box-shadow:0 0 8px #ff2fa0}
- .disco h1{font-size:24px;text-shadow:1px 1px 0 #ff2fa0,2px 2px 0 #1B63E0}
+ .disco h1{font-size:clamp(13px,calc((100vw - 150px)/10.8),24px)}
+  .hud{font-size:8px;line-height:8px;min-height:8px;gap:8px;margin-top:4px}.hud svg{width:10px;height:8.6px}
  .slope{height:22px;line-height:22px;bottom:5px}.slope .tr{font-size:12px}
  #burger{top:2px;right:8px;width:32px;height:32px;font-size:17px;border-radius:50%}
  #menu{top:40px;right:8px}
@@ -113,7 +123,7 @@ body.site-mode #back{display:flex}
  .mono{font-size:10.2px}
  .btn{font-size:10.2px;padding:5px 9px}
  .srcs{gap:4px}
- .chip2{font-size:11px;padding:3px 6px;letter-spacing:.01em;flex:0 0 auto;text-align:center}
+ .chip2{font-size:clamp(7.5px,calc(3.9vw - 3.5px),11px);padding:3px clamp(2.5px,1.45vw,6px);letter-spacing:.01em;flex:0 0 auto;text-align:center}
  .srcbr{display:none}   /* phones: chips wrap naturally onto the next line, no forced break */
 }
 .loading{grid-column:1/-1;text-align:center;padding:90px 0 120px;font:600 18px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);animation:ldpulse 1.2s ease-in-out infinite}
@@ -125,13 +135,13 @@ body.site-mode #back{display:flex}
  <div class="hero">
   <img src="runner.gif" alt="Trendslope runner" width="240" height="160">
   <div><h1>Trendslope</h1><p class="tag">Run the slope · dodge the noise · catch the trends</p>
-   <p class="tag">No Ads · No Database · No Comments</p></div>
+   <p class="tag">No Ads · No Database · No Comments</p><div class="hud" id="hud" title="Score and lives"></div></div>
  </div>
  <div class="slope" id="slope"><span class="tr" id="mq">TRENDSLOPE</span></div>
 </header>
 <button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
 <nav id="menu" aria-label="Sites">
- <a href="#/sports"><i style="background:#1B63E0"></i>Sports</a><a href="#/movies"><i style="background:#F08C00"></i>Movies</a><a href="#/music"><i style="background:#E0359B"></i>Music</a><a href="#/deals"><i style="background:#D9480F"></i>Slickdeals</a><a href="#/software"><i style="background:#0B7285"></i>Software</a><a href="#/futures"><i style="background:#ED1C24"></i>Futures</a><a href="#/books"><i style="background:#8D5524"></i>Books &amp; Audio</a><a href="#/trends"><i style="background:#7B2CBF"></i>Trending Topics</a><a href="#/stocks"><i style="background:#4338CA"></i>Stocks &amp; Crypto</a><a href="#/diet"><i style="background:#1E9E5A"></i>Single Man's Diet</a>
+ <a href="#/sports"><i style="background:#1B63E0"></i>Sports</a><a href="#/movies"><i style="background:#F08C00"></i>Movies</a><a href="#/shows"><i style="background:#4F8A10"></i>Shows</a><a href="#/music"><i style="background:#E0359B"></i>Music</a><a href="#/deals"><i style="background:#D9480F"></i>Slickdeals</a><a href="#/software"><i style="background:#0B7285"></i>Software</a><a href="#/diet"><i style="background:#1E9E5A"></i>Single Man's Diet</a><a href="#/books"><i style="background:#8D5524"></i>Books &amp; Audio</a><a href="#/trends"><i style="background:#7B2CBF"></i>Trending Topics</a><a href="#/stocks"><i style="background:#4338CA"></i>Stocks &amp; Crypto</a><a href="#/futures"><i style="background:#ED1C24"></i>Futures</a>
 </nav>
 <div id="siteview"></div>
 <button id="totop" type="button" aria-label="Jump back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg> Top</button>
@@ -157,8 +167,8 @@ const U='mzaiger', BRANCH='main';
 const RAW=r=>`https://raw.githubusercontent.com/${U}/${r}/${BRANCH}/`;
 const SITEBASE=window.TS_BASE||'https://marcitech.is-a.dev/';
 const SITEURL=(key,sub)=>SITEBASE+SITE[key]+'/'+(sub||'');
-const SITE={diet:'SingleManDiet',trends:'TrendingTopics',movies:'Movies',music:'Music',software:'Software',books:'BooksAudio',stocks:'StocksCrypto',futures:'Futures',deals:'SlickDealsTracker',sports:'SportsDashboard'};const TREND_FILES=[['social_media_trends.json','social_media'],['google_trends.json','google'],['reddit_trends.json','reddit']];
-const COLORS={diet:'#1E9E5A',deals:'#D9480F',sports:'#1B63E0',movies:'#F08C00',music:'#E0359B',software:'#0B7285',books:'#8D5524',stocks:'#4338CA',futures:'#ED1C24',trends:'#7B2CBF'};
+const SITE={diet:'SingleManDiet',trends:'TrendingTopics',movies:'Movies',shows:'Shows',music:'Music',software:'Software',books:'BooksAudio',stocks:'StocksCrypto',futures:'Futures',deals:'SlickDealsTracker',sports:'SportsDashboard'};const TREND_FILES=[['social_media_trends.json','social_media'],['google_trends.json','google'],['reddit_trends.json','reddit']];
+const COLORS={diet:'#1E9E5A',deals:'#D9480F',sports:'#1B63E0',movies:'#F08C00',shows:'#4F8A10',music:'#E0359B',software:'#0B7285',books:'#8D5524',stocks:'#4338CA',futures:'#ED1C24',trends:'#7B2CBF'};
 const SLOTS=[['Breakfast',8],['Brunch',10],['Lunch',12],['Dinner',19],['Late dinner',22]];
 const DAY0=864e5;
 const WINS=[['1h',36e5,'1 hour'],['1d',DAY0,'1 day'],['1w',7*DAY0,'1 week'],['1m',30*DAY0,'1 month']];
@@ -175,7 +185,7 @@ const lim=(a,n)=>a.slice(0,n);
 let S={tab:gc('ts_tab','live'),sort:gc('ts_sort2','rank'),win:gc('ts_win','1w'),hide:gc('ts_hide',[])};
 if(!Array.isArray(S.hide))S.hide=[];
 if(!['live','fav'].includes(S.tab))S.tab='live';if(!['new','rank'].includes(S.sort))S.sort='new';if(!WINS.some(w=>w[0]==S.win))S.win='1w';
-let ITEMS=[],GSET=new Set(),SHOWN=60,LASTTOTAL=0,MROWS=[],MBOARD=[];const CUR=new Map(),MDET={};
+let ITEMS=[],GSET=new Set(),SHOWN=60,LASTTOTAL=0,MROWS=[],MBOARD=[],SROWS=[],SBOARD=[],SHOWS_RT=false;const CUR=new Map(),MDET={},SDET={};
 const dts=d=>{if(!d)return NaN;const m=String(d).match(/^(\d{4})-(\d\d)-(\d\d)$/);return m?new Date(+m[1],m[2]-1,+m[3],12).getTime():Date.parse(d)};
 // ===== favorites: same localStorage keys/formats as each site, so they show on the other pages =====
 const LSC=new Map();   // parsed storage values, kept only while one render runs (isFav is asked for every item, which re-parsed the same JSON thousands of times)
@@ -184,6 +194,7 @@ const mut=(k,fb,fn)=>{const o=LS(k,fb);fn(o);LW(k,o)};
 const kM=i=>i.fk||('all:'+i.raw.id),kS=i=>i.fk||(i.f+':'+i.raw.id),kT=i=>i.sk+'|'+i.raw.id;
 const FAV={
  movies:{is:i=>LS('movies_favs',[]).includes(i.raw.id),set:(i,on)=>mut('movies_favs',[],a=>{const x=new Set(a);on?x.add(i.raw.id):x.delete(i.raw.id);a.length=0;a.push(...x)})},
+ shows:{is:i=>LS('shows_favs',[]).includes(i.raw.id),set:(i,on)=>mut('shows_favs',[],a=>{const x=new Set(a);on?x.add(i.raw.id):x.delete(i.raw.id);a.length=0;a.push(...x)})},
  music:{is:i=>kM(i)in LS('music_favs',{}),set:(i,on)=>mut('music_favs',{},o=>{const k=kM(i);on?o[k]={...i.raw,rank:i.rank,src:'all'}:delete o[k]})},
  stocks:{is:i=>LS('stocks_favs',[]).includes(i.raw.sym),set:(i,on)=>mut('stocks_favs',[],a=>{const x=new Set(a);on?x.add(i.raw.sym):x.delete(i.raw.sym);a.length=0;a.push(...x)})},
  futures:{is:i=>LS('futures_favs',[]).includes(i.raw.id),set:(i,on)=>mut('futures_favs',[],a=>{const x=new Set(a);on?x.add(i.raw.id):x.delete(i.raw.id);a.length=0;a.push(...x)})},
@@ -219,6 +230,23 @@ async function movies(){const sc=await J(RAW(SITE.movies)+'data/scores.json');if
  MBOARD=MROWS.filter(m=>m.release>=cut&&ok(m)).sort((a,b)=>b.score-a.score||a.id-b.id);MBOARD.forEach((m,k)=>{m.rank=k+1});
  const from=new Date(now-32*DAY).toISOString().slice(0,10),to=new Date(now+DAY).toISOString().slice(0,10),rows=MBOARD.filter(m=>m.release>=from&&m.release<=to);
  await Promise.all([...new Set(rows.map(r=>r.release.slice(0,7)))].map(monthLoad));add(rows.map(mvItem).filter(Boolean));await favMovies()}
+// ----- Shows: same pattern as Movies. A show is on the Shows site's board with 1,000+ IMDb votes, or both RT and IMDb. The tile date is the LAST AIRED date (the premiere date when there is none),
+// so a new season of an older show shows up. SHOWS_MAX keeps the Live Stream from filling with every show that is on air: the highest-scored ones win -----
+const SHOWS_MAX=40;
+async function shMonthLoad(ym){if(SDET[ym])return;SDET[ym]=new Map();const d=await J(RAW(SITE.shows)+`data/${ym}.json`);(d&&d.items||[]).forEach(m=>SDET[ym].set(m.id,m))}
+function shItem(row){const det=(SDET[row.release.slice(0,7)]||new Map()).get(row.id)||Object.values(SDET).map(m=>m.get(row.id)).find(Boolean);if(!det)return null;
+ return{id:`sh${row.id}_${row.release}`,src:'shows',raw:{...det,release:row.release,last_air:row.last||det.last_air,rt:row.rt,imdb:row.imdb,votes:row.votes,score:row.score},rank:row.rank||null,title:det.title,ts:dts(row.d||row.release)}}
+async function favShows(){const have=new Set(ITEMS.filter(x=>x.src=='shows').map(x=>x.raw.id)),rows=[];
+ for(const id of LS('shows_favs',[])){if(have.has(id))continue;const r=SROWS.filter(x=>x.id===id).sort((a,b)=>(b.rank?1:0)-(a.rank?1:0)||(b.release>a.release?1:-1))[0];if(r)rows.push(r)}
+ for(const ym of new Set(rows.map(r=>r.release.slice(0,7))))await shMonthLoad(ym);add(rows.map(shItem).filter(Boolean))}
+const favMS=()=>Promise.all([favMovies(),favShows()]);   // the Favorites tab fetches saved movies and shows that are not in the Live Stream
+async function shows(){const sc=await J(RAW(SITE.shows)+'data/scores.json');if(!sc)return;
+ const c=Object.fromEntries(sc.cols.map((k,i)=>[k,i]));SROWS=sc.rows.map(r=>{const o={id:r[c.id],release:r[c.release],last:r[c.last]||'',rt:r[c.rt],imdb:r[c.imdb],votes:r[c.votes],score:r[c.score]};o.d=o.last>o.release?o.last:o.release;return o}).filter(r=>r.release);
+ const cut=new Date(now-3*30.44*DAY).toISOString().slice(0,10),h=v=>v!=null&&Number.isFinite(Number(v)),ok=m=>m.score!=null&&((h(m.votes)&&Number(m.votes)>=1000)||(h(m.rt)&&h(m.imdb))),vt=m=>h(m.votes)?Number(m.votes):-1;
+ SHOWS_RT=SROWS.filter(m=>m.rt!=null).length>=10;   // like the Shows site: the RT chip only appears once OMDb has Rotten Tomatoes scores for at least 10 shows
+ SBOARD=SROWS.filter(m=>m.d>=cut&&ok(m)).sort((a,b)=>b.score-a.score||vt(b)-vt(a)||a.id-b.id);SBOARD.forEach((m,k)=>{m.rank=k+1});
+ const from=new Date(now-32*DAY).toISOString().slice(0,10),to=new Date(now+DAY).toISOString().slice(0,10),rows=SBOARD.filter(m=>m.d>=from&&m.d<=to).slice(0,SHOWS_MAX);
+ await Promise.all([...new Set(rows.map(r=>r.release.slice(0,7)))].map(shMonthLoad));add(rows.map(shItem).filter(Boolean));await favShows()}
 async function music(){const d=await J(RAW(SITE.music)+'data/all.json');if(!d)return;
  add(d.items.map((i,n)=>({id:'mu'+i.id,src:'music',raw:i,rank:i.rank||n+1,tb:d.trend_base||null,title:i.title,ts:i.date?dts(i.date):NaN})).filter(x=>!isNaN(x.ts)))}
 async function software(){for(const f of['github','steam','itunes']){const d=await J(RAW(SITE.software)+`data/${f}.json`);if(d)add(d.items.filter(i=>i.date).map((i,n)=>({id:'sw'+f+i.id,src:'software',f,raw:i,rank:(i.ranks&&(i.ranks['12']??i.ranks['0']))||n+1,title:i.title,ts:dts(i.date)})))}}
@@ -455,7 +483,7 @@ function providerKey(name) {
 }
 
 // One link per service, in TMDb's order. Services we have no search URL for share a single JustWatch link.
-function watchLinks(m) {
+function watchLinks(m, tv) {   // tv: a show (no Fandango link; JustWatch when no service matches)
   const t = encodeURIComponent(m.title), seen = new Set(), out = [];
   let other = false;
   (m.stream || []).forEach(n => {
@@ -465,8 +493,8 @@ function watchLinks(m) {
     seen.add(sv.k);
     out.push({ href: sv.url(t), domain: sv.domain, img: sv.img, name: sv.name });
   });
-  if (other) out.push({ href: `https://www.justwatch.com/us/search?q=${t}`, domain: 'justwatch.com', name: 'JustWatch' });
-  return [{ href: `https://www.fandango.com/search?q=${t}`, domain: 'fandango.com', name: 'Fandango' }, ...out];   // tickets first, then the streaming services
+  if (other || (tv && !out.length)) out.push({ href: `https://www.justwatch.com/us/search?q=${t}`, domain: 'justwatch.com', name: 'JustWatch' });
+  return tv ? out : [{ href: `https://www.fandango.com/search?q=${t}`, domain: 'fandango.com', name: 'Fandango' }, ...out];   // tickets first, then the streaming services
 }
 
 
@@ -541,6 +569,8 @@ function idxTile(i){const ix=i.raw,sym=ix.sym,q=encodeURIComponent(sym),fav=d=>`
 // "See more" on the tiles whose own site has it (Movies, Music, Books & Audio, Software): the description is cut at 5 lines and the button shows only when text is really cut off.
 // EXP remembers which tiles are open, so a redraw (e.g. after favoriting) doesn't fold them shut again.
 const EXP=new Set();
+const SHSTATUS={'Returning Series':'Returning','In Production':'In production',Ended:'Ended',Canceled:'Canceled',Planned:'Planned',Pilot:'Pilot'};
+const shVotes=v=>v==null?'\u2014':v<1e3?String(Math.round(v)):Math.round(v/1e3)>=1e3?`${(v/1e6).toFixed(1).replace(/\.0$/,'')}M`:`${Math.round(v/1e3)}K`;
 const dsc=(i,t,x)=>{const o=EXP.has(i.id);return`<p class="desc${x||''}${o?'':' clamp'}">${t}</p><button class="more" type="button" data-more="${esc(i.id)}"${o?'':' hidden'}>${o?'See less':'See more'}</button>`};
 const TILE={
 trends:i=>{const it=i.raw,src=TS[i.sk]||{l:'',o:''},h=Math.max(0,(now-Date.parse(it.started_trending))/36e5),vol=it.volume_unit==='hours'?(h<1?'<1hr trend':Math.floor(h)+'hr trend'):(it.volume||'');
@@ -552,6 +582,15 @@ movies:i=>{const m=i.raw,q=encodeURIComponent(m.title+(m.release?' '+m.release.s
  chip=(l,v)=>`<div class="chip"><small>${l}</small>${v}</div>`,st=m.st===1||(Array.isArray(m.stream)&&m.stream.length>0),
  th=fmtDate(m.theatrical||m.release)||'\u2014',sm=fmtDate(m.digital)||(st?'Available now':'');
  return`<article class="card"><div class="thumb-wrap">${safeUrl(m.poster)?`<img src="${esc(safeUrl(m.poster))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;thumb-fallback&quot;>No Poster</div>'">`:'<div class="thumb-fallback">No Poster</div>'}${favT(i)}${st?`<div class="stream-pill" title="${esc(watchLinks(m).slice(1).map(w=>w.name).join(', '))}">`+'\u25b6 Streaming</div>':m.rentbuy?'<div class="stream-pill rent">Rent / Buy</div>':''}${i.rank?`<div class="rank-pill">#${i.rank}</div>`:''}</div><div class="body"><p class="title">${esc(m.title)}</p>${m.overview?dsc(i,esc(m.overview)):'<p class="desc none clamp">No summary yet.</p>'}<div class="chips">${chip('RT',m.rt==null?'\u2014':Math.round(m.rt)+'%')}${chip('IMDb',m.imdb==null?'\u2014':m.imdb.toFixed(1))}${chip('Box',money(m.box))}</div><p class="watch-label">Score Links and Trailer</p><div class="links scores">${ic(`https://www.rottentomatoes.com/search?search=${encodeURIComponent(m.title)}`,fv('rottentomatoes.com'),'Rotten Tomatoes')}${ic(imdb,fv('imdb.com'),'IMDb')}${ic(yt,fv('youtube.com'),'YouTube')}</div><p class="watch-label">Get Tickets or Stream On</p><div class="links watch">${watchLinks(m).map(w=>ic(w.href,w.img||fv(w.domain),w.name,!!w.img)).join('')}</div><p class="dates"><b>Theaters:</b> ${esc(th)}${sm?`<br><b>Streaming:</b> ${esc(sm)}`:''}</p></div></article>`},
+shows:i=>{const m=i.raw,q=encodeURIComponent(m.title+(m.release?' '+m.release.slice(0,4):'')),fv=d=>`https://www.google.com/s2/favicons?domain=${d}&sz=64`,
+ imdb=/^tt\d+$/.test(m.imdb_id||'')?`https://www.imdb.com/title/${m.imdb_id}/`:`https://www.imdb.com/find/?q=${q}&s=tt`,
+ yt=safeUrl(m.trailer)||`https://www.youtube.com/results?search_query=${encodeURIComponent(m.title+' '+(m.release?m.release.slice(0,4)+' ':'')+'trailer')}`,
+ ic=(h,sr,n,lg)=>`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer" title="${n}" aria-label="${n}"><img${lg?' class="logo"':''} src="${esc(sr)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${n[0]}'))"><span class="arrow">\u2197</span></a>`,
+ chip=(l,v)=>`<div class="chip"><small>${l}</small>${v}</div>`,st=m.st===1||(Array.isArray(m.stream)&&m.stream.length>0),td=new Date(now).toISOString().slice(0,10),stt=SHSTATUS[m.status]||m.status,
+ dl=[`<b>Premiered:</b> ${esc(fmtDate(m.release)||'\u2014')}`];
+ if(stt)dl.push(`<b>Status:</b> ${esc(stt)}`);if(m.seasons)dl.push(`<b>Seasons:</b> ${esc(m.seasons)}`);if(m.episodes)dl.push(`<b>Episodes:</b> ${esc(Number(m.episodes).toLocaleString('en-US'))}`);
+ if(m.next_air&&m.next_air>=td)dl.push(`<b>Next episode:</b> ${esc(fmtDate(m.next_air))}`);else if(m.last_air)dl.push(`<b>Last aired:</b> ${esc(fmtDate(m.last_air))}`);
+ return`<article class="card"><div class="thumb-wrap">${safeUrl(m.poster)?`<img src="${esc(safeUrl(m.poster))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;thumb-fallback&quot;>No Poster</div>'">`:'<div class="thumb-fallback">No Poster</div>'}${favT(i)}${st?`<div class="stream-pill" title="${esc(watchLinks(m,1).map(w=>w.name).join(', '))}">`+'\u25b6 Streaming</div>':m.rentbuy?'<div class="stream-pill rent">Rent / Buy</div>':''}${i.rank?`<div class="rank-pill">#${i.rank}</div>`:''}</div><div class="body"><p class="title">${esc(m.title)}</p>${m.overview?dsc(i,esc(m.overview)):'<p class="desc none clamp">No summary yet.</p>'}<div class="chips" style="--cols:${SHOWS_RT?3:2}">${SHOWS_RT?chip('RT',m.rt==null?'\u2014':Math.round(m.rt)+'%'):''}${chip('IMDb',m.imdb==null?'\u2014':m.imdb.toFixed(1))}${chip('Votes',shVotes(m.votes))}</div><p class="watch-label">Score Links and Trailer</p><div class="links scores">${ic(`https://www.rottentomatoes.com/search?search=${encodeURIComponent(m.title)}`,fv('rottentomatoes.com'),'Rotten Tomatoes')}${ic(imdb,fv('imdb.com'),'IMDb')}${ic(yt,fv('youtube.com'),'YouTube')}</div><p class="watch-label">Stream On</p><div class="links watch">${watchLinks(m,1).map(w=>ic(w.href,w.img||fv(w.domain),w.name,!!w.img)).join('')}</div><p class="dates">${dl.join('<br>')}</p></div></article>`},
 music:i=>{const it=i.raw,L=it.links||{},q=encodeURIComponent(`${it.title} ${it.artist}`),u=safeUrl(Object.values(L)[0]),
  defs=[['spotify','Spotify',`https://open.spotify.com/search/${q}`,'open.spotify.com'],['itunes','Apple',`https://music.apple.com/us/search?term=${q}`,'music.apple.com'],['video','Video',`https://www.youtube.com/results?search_query=${q}`,'youtube.com'],['billboard','Billboard','','billboard.com']],
  lf=d=>`<img class="lk-ico" src="https://www.google.com/s2/favicons?domain=${d}&sz=64" alt="" width="16" height="16" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`,
@@ -689,7 +728,7 @@ const HOSTS=new Map();
 const SPAGE={cfb:'index.html',ncaamb:'ncaamb.html',nfl:'nfl.html',mlb:'mlb.html',nba:'nba.html',nhl:'nhl.html'};   // SportsDashboard page for each sport (college football is its index.html)
 const SPORTL={nfl:'NFL',cfb:'College Football',nhl:'NHL',nba:'NBA',mlb:'MLB',ncaamb:'College Basketball'};
 const SUBS={social_media:'Social Media',google:'Google',reddit:'Reddit',github:'GitHub',steam:'Steam',itunes:'App Store',books:'Books',audiobooks:'Audio Books',podcasts:'Podcasts'},SPN={cfb:'ncaaf'};
-const NAMES={movies:'Movies',music:'Music',software:'Software',books:'Books & Audio',stocks:'Stocks & Crypto',futures:'Futures',trends:'Trending Topics',deals:'Slickdeals',sports:'Sports',diet:'Single Man\u2019s Diet'};
+const NAMES={movies:'Movies',shows:'Shows',music:'Music',software:'Software',books:'Books & Audio',stocks:'Stocks & Crypto',futures:'Futures',trends:'Trending Topics',deals:'Slickdeals',sports:'Sports',diet:'Single Man\u2019s Diet'};
 const subOf=i=>i.src=='trends'?SUBS[i.sk]:(i.src=='software'||i.src=='books')?SUBS[i.f]:i.src=='sports'?SPORTL[i.sport]:i.src=='diet'?(DS.getMealSource(i.meal)=='frozen'?'Frozen':'Fast Food'):i.src=='stocks'?(i.idx?'Index':i.coin?'Crypto':'Stock'):i.src=='futures'?(i.pf=='kalshi'?'Kalshi':'Polymarket'):'';
 let tileDrag=null;const srcPtr=(sl,e)=>{const r=sl.getBoundingClientRect();return(r.width&&(e.clientX-r.left)/r.width>=.5)?'fast':'frozen'};
 function togDesc(d,b){if(!d)return;const open=d.classList.contains('clamp');d.classList.toggle('clamp',!open);
@@ -699,8 +738,8 @@ function fitMore(){const g=document.getElementById('grid');if(!g||g.offsetParent
  HOSTS.forEach(h=>{if(!h.isConnected)return;h._r.querySelectorAll('.desc.clamp').forEach(d=>{const b=d.nextElementSibling;if(b&&b.classList.contains('more'))rows.push([b,d.scrollHeight<=d.clientHeight+1])})});
  rows.forEach(([b,x])=>{b.hidden=x})}
 function fitSoon(){if(fitSoon.t)return;fitSoon.t=requestAnimationFrame(()=>{fitSoon.t=0;fitMore()})}
-function host(i){let h=HOSTS.get(i.id);if(h)return h;h=document.createElement('div');h.className='tile';const r=h.attachShadow({mode:'open'});r.adoptedStyleSheets=[SHEETS[i.src],BASE];
- r.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('fav-input')){const it=CUR.get(t.dataset.id);if(it&&FAV[it.src])FAV[it.src].set(it,t.checked)}});
+function host(i){let h=HOSTS.get(i.id);if(h)return h;h=document.createElement('div');h.className='tile';h.dataset.iid=i.id;const r=h.attachShadow({mode:'open'});r.adoptedStyleSheets=[SHEETS[i.src],BASE];
+ r.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('fav-input')){const it=CUR.get(t.dataset.id);if(it&&FAV[it.src]){FAV[it.src].set(it,t.checked);if(t.checked)gAward('f',it.id)}}});
  r.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const ic=t.closest('.day-card .src-ic');if(ic){const c=ic.closest('.src-ctl');dietEdit(wkOf(c),P=>DS.setPool(P.week,+c.dataset.day,c.dataset.slot,ic.dataset.src));return}
   const pb=t.closest('.day-card .pick-btn');if(pb){dietSelect(wkOf(pb),+pb.dataset.day,pb.dataset.slot);return}
@@ -724,7 +763,7 @@ function liveList(W){const lo=now-W,hi=now+Math.min(W,DAY/2),eod=new Date(now);e
  const DSET=new Set(ITEMS.filter(i=>i.src=='deals'&&(i.rank<=20||i.ts>=now-2*36e5)).map(i=>i.id));
  // Stocks & Crypto ignore the time window too: the 20 tiles (3 indexes + the top 17 of the All board) always show, even a stock or coin that has been on the board for more than 30 days
  const sIdx=ITEMS.filter(i=>i.src=='stocks'&&i.idx),STSET=new Set([...sIdx,...ITEMS.filter(i=>i.src=='stocks'&&!i.idx).sort((a,b)=>(a.rank||1e6)-(b.rank||1e6)).slice(0,Math.max(0,20-sIdx.length))].map(i=>i.id));
- const all=ITEMS.filter(i=>i.src=='sports'?(i.board&&i.pick&&i.ts>=lo&&i.ts<=eod.getTime()+DAY):i.src=='movies'?(i.rank!=null&&i.ts>=lo&&i.ts<=hi):i.src=='trends'?GSET.has(i.id):i.src=='deals'?DSET.has(i.id):i.src=='stocks'?STSET.has(i.id):i.src=='futures'?true:(i.ts>=lo&&i.ts<=hi));
+ const all=ITEMS.filter(i=>i.src=='sports'?(i.board&&i.pick&&i.ts>=lo&&i.ts<=eod.getTime()+DAY):(i.src=='movies'||i.src=='shows')?(i.rank!=null&&i.ts>=lo&&i.ts<=hi):i.src=='trends'?GSET.has(i.id):i.src=='deals'?DSET.has(i.id):i.src=='stocks'?STSET.has(i.id):i.src=='futures'?true:(i.ts>=lo&&i.ts<=hi));
  all.push(...dietItems(lo,now+W,false));return all}
 // the header line: titles of what landed on the board in the last hour
 function ticker(){let L=liveList(36e5).filter(i=>!i.idx&&i.src!='futures'&&i.ts<=now&&i.ts>=now-36e5);if(!L.length)L=liveList(DAY).filter(i=>!i.idx&&i.src!='futures'&&i.ts<=now);
@@ -790,15 +829,15 @@ function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),
   if(S.sort=='new'){const dd=new Date(i.ts);dd.setHours(0,0,0,0);const dk=dd.getTime();if(dk!==lastDay){lastDay=dk;const df=Math.round((dk-t0.getTime())/DAY),dv=document.createElement('div');dv.className='daydiv';dv.innerHTML=(df==0?'Today':df==1?'Tomorrow':df==-1?'Yesterday':dd.toLocaleDateString('en-US',{weekday:'long'}))+`<small>${dd.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small>`;out.push(dv)}}
   const sub=subOf(i),h=host(i),html=`<div class="tile-body${i.src=='sports'?' light-theme':''}"${i.src=='sports'?` data-sport="${SPN[i.sport]||i.sport}"`:''}><a class="tl-top" href="#/${i.src}${i.src=='sports'?'/'+(SPAGE[i.sport]||'index.html'):''}" title="Open ${NAMES[i.src]}${sub?' \u00b7 '+sub:''} here"><span>${NAMES[i.src]}${sub?` <em>\u00b7 ${sub}</em>`:''}</span><span class="tl-go">\u2197</span></a>${TILE[i.src](i)}</div>`;
   if(h._h!==html){h._r.innerHTML=html;h._h=html}h.dataset.src=i.src;h.classList.remove('w2');out.push(h)}
- document.getElementById('grid').replaceChildren(...new Set(out));RENDERS++;if(!LOADING)hideLoading();ticker();fitSoon();
+ document.getElementById('grid').replaceChildren(...new Set(out));try{gWatch(out)}catch{}RENDERS++;if(!LOADING)hideLoading();ticker();fitSoon();
  const mb=document.getElementById('moreBtn');mb.style.display=SHOWN<LASTTOTAL?'inline-block':'none';mb.textContent=`Load more (${LASTTOTAL-SHOWN} left)`;
  if(!render.t)render.t=setTimeout(()=>{render.t=0;const m=document.getElementById('more').getBoundingClientRect();if(m.top<innerHeight+900&&SHOWN<LASTTOTAL){SHOWN+=60;render()}},60)}
 function ui(){const btn=(a,k,v,n)=>`<button class="tab ${S[k]==v?'on':''}" data-${a}="${v}">${n}</button>`;
  document.getElementById('tabs').innerHTML=[['live','Live stream'],['fav','Favorites']].map(([v,n])=>btn('tab','tab',v,n)).join('');
  document.getElementById('sorts').innerHTML=SORTS.map(([v,n])=>btn('sort','sort',v,n)).join('');
- document.getElementById('srcs').innerHTML=['sports','movies','music','deals','software','futures','books','trends','stocks','diet'].map((k,n)=>`<button class="chip2 ${S.hide.includes(k)?'':'on'}" data-hide="${k}"${S.hide.includes(k)?'':` style="background:${COLORS[k]}"`}>${({deals:'Deals',diet:'Diet'})[k]||NAMES[k]}</button>`).join('');}
+ document.getElementById('srcs').innerHTML=['sports','movies','shows','music','deals','software','diet','books','trends','stocks','futures'].map((k,n)=>`<button class="chip2 ${S.hide.includes(k)?'':'on'}" data-hide="${k}"${S.hide.includes(k)?'':` style="background:${COLORS[k]}"`}>${({deals:'Deals',diet:'Diet'})[k]||NAMES[k]}</button>`).join('');}
 document.addEventListener('click',e=>{const t=e.target,d=t.dataset;if(!d)return;let ch=0,pre=null;
- if(d.tab){S.tab=d.tab;sc('ts_tab',S.tab);ch=1;if(S.tab=='fav'&&!BOOT)pre=favMovies}
+ if(d.tab){S.tab=d.tab;sc('ts_tab',S.tab);ch=1;if(S.tab=='fav'&&!BOOT)pre=favMS}
  if(d.sort){S.sort=d.sort;sc('ts_sort2',S.sort);ch=1}
  if(d.win){S.win=d.win;sc('ts_win',S.win);ch=1}
  if(d.hide){const k=d.hide,i=S.hide.indexOf(k);i<0?S.hide.push(k):S.hide.splice(i,1);sc('ts_hide',S.hide);ch=1}
@@ -817,7 +856,7 @@ function siteTop(){const f=sv.firstElementChild;if(!f)return;
  if(f._coop){try{f.contentWindow.postMessage({tsEmbed:1,type:'top'},new URL(f.dataset.u).origin)}catch{}return}   // ts-embed.js in the site scrolls it
  try{f.contentWindow.scrollTo({top:0,behavior:'smooth'})}catch{}}   // a same-origin frame without ts-embed.js is scrolled directly
 // each site's own mobile scale (its viewport tag's initial-scale), vs this page's 1.0
-const SITEBG={movies:'#FFFFFF',music:'#FFFFFF',software:'#FFFFFF',books:'#FFFFFF',stocks:'#FFFFFF',futures:'#FFFFFF',trends:'#FFFFFF',deals:'#FFFFFF',sports:'#0d1322',diet:'#EEF2F0'},paint=c=>{document.documentElement.style.background=document.body.style.background=c||''};   // each site's own page color fills the strip under the slope, so the page drops in below it seamlessly
+const SITEBG={movies:'#FFFFFF',shows:'#FFFFFF',music:'#FFFFFF',software:'#FFFFFF',books:'#FFFFFF',stocks:'#FFFFFF',futures:'#FFFFFF',trends:'#FFFFFF',deals:'#FFFFFF',sports:'#0d1322',diet:'#EEF2F0'},paint=c=>{document.documentElement.style.background=document.body.style.background=c||''};   // each site's own page color fills the strip under the slope, so the page drops in below it seamlessly
 // banner scroll-away: plain top / margin offsets (no transforms or custom properties, which iOS Safari mishandles together with clip-path)
 const shiftHdr=px=>{const hd=document.querySelector('.disco'),b=document.getElementById('burger'),m=document.getElementById('menu'),t=px?-px+'px':'';
  hd.style.top=t;b&&(b.style.marginTop=t);m&&(m.style.marginTop=t)};
@@ -826,7 +865,7 @@ const fitView=()=>{const hd=document.querySelector('.disco');document.body.class
 const sportsBg=()=>{try{
  if(TSB.on){let t=TSB.get('fb_theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';return t==='light'?'#f5f7fc':'#0d1322'}   // trendslope.com: the frame's theme lives in marcitech storage, read through the bridge
  return getEffectiveTheme()==='light'?'#f5f7fc':'#0d1322'}catch{return '#0d1322'}};   // Sports follows its own dark/light choice (same fb_theme setting, same origin)
-const SITESCALE={movies:.8,music:.8,software:.8,books:.62,stocks:.75,futures:.75,trends:.75,deals:.6,sports:.85,diet:1},PSCALE=1,isMob=()=>matchMedia('(hover:none) and (pointer:coarse) and (max-width:700px)').matches;   // scaling is for phones only, never desktop
+const SITESCALE={movies:.8,shows:.8,music:.8,software:.8,books:.62,stocks:.75,futures:.75,trends:.75,deals:.6,sports:.85,diet:1},PSCALE=1,isMob=()=>matchMedia('(hover:none) and (pointer:coarse) and (max-width:700px)').matches;   // scaling is for phones only, never desktop
 function openSite(key,sub){location.hash='#/'+key+(sub?'/'+sub:'')}
 // a fresh iframe each time (its first load replaces the blank page instead of adding browser-history steps)
 function showSite(key,sub){const url=SITEURL(key,sub);if(!document.body.classList.contains('site-mode')){MAINY=scrollY;document.body.classList.add('site-mode')}
@@ -835,7 +874,7 @@ function showSite(key,sub){const url=SITEURL(key,sub);if(!document.body.classLis
   const sk=(mobile&&s&&Math.abs(k-1)>.01)?k:1;f._sk=sk;
   cancelAnimationFrame(FOLLOW);
   f.addEventListener('load',()=>{try{if(f._coop)return;const w=f.contentWindow,hd=document.querySelector('.disco'),root=w.document.documentElement;
-   const onBody=['movies','music','software','books','stocks','futures','trends','deals'].includes(key),tgt=onBody?w.document.body:root,base=onBody?(parseFloat(w.getComputedStyle(tgt).paddingTop)||0):0;   // those sites paint their slight blue glow on <body>, so the space under the banner goes on <body> too (on <html> it would show plain white)
+   const onBody=['movies','shows','music','software','books','stocks','futures','trends','deals'].includes(key),tgt=onBody?w.document.body:root,base=onBody?(parseFloat(w.getComputedStyle(tgt).paddingTop)||0):0;   // those sites paint their slight blue glow on <body>, so the space under the banner goes on <body> too (on <html> it would show plain white)
    const pad=()=>{const extra=document.body.dataset.site=='diet'?(slope.rise||0):0;tgt.style.paddingTop=(base+(hd.offsetHeight-extra)/sk)+'px'};   // the site starts just under the banner...
    pad();addEventListener('resize',pad);f._unpad=()=>{removeEventListener('resize',pad);tgt.style.paddingTop=''};
    cancelAnimationFrame(FOLLOW);
@@ -849,7 +888,7 @@ function showMain(){if(!document.body.classList.contains('site-mode'))return;doc
 const DBG=/[?&]tsdebug/.test(location.search);let dbgEl;const dbg=t=>{if(!DBG)return;if(!dbgEl){dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;left:6px;top:14px;z-index:99999;background:#000c;color:#0f0;font:11px/1.3 monospace;padding:4px 7px;border-radius:6px;max-width:92vw;pointer-events:none';document.body.appendChild(dbgEl)}dbgEl.dataset.t=t;dbgEl.textContent=t+' | '+viewInfo()};
 const viewInfo=()=>{const p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(p);const sb=getComputedStyle(p).paddingBottom;p.remove();const vv=window.visualViewport;return 'inner '+innerWidth+'x'+innerHeight+(vv?' vv '+Math.round(vv.height):'')+' screen '+screen.height+' safeB '+sb+' cover '+(/viewport-fit=cover/.test(document.querySelector('meta[name=viewport]').content)?'yes':'NO')+' scrollY '+Math.round(scrollY)};
 if(DBG){addEventListener('scroll',()=>{if(dbgEl)dbgEl.textContent=dbgEl.dataset.t+' | '+viewInfo()},{passive:true})}
-const ONBODY=['movies','music','software','books','stocks','futures','trends','deals'];
+const ONBODY=['movies','shows','music','software','books','stocks','futures','trends','deals'];
 function sendPad(){const f=sv.firstElementChild;if(!f||!f._coop)return;const hd=document.querySelector('.disco'),key=document.body.dataset.site,extra=key=='diet'?(slope.rise||0):0;
  try{f.contentWindow.postMessage({tsEmbed:1,type:'pad',px:Math.max(0,hd.offsetHeight-extra)/(f._sk||1),onBody:ONBODY.includes(key),fill:key=='sports'?'var(--bg)':'',dbg:DBG},new URL(f.dataset.u).origin)}catch{}}
 // the site in the frame says which page it is on (ts-embed.js puts its path in every hello). Keep the address on that page, so a refresh or a copied link opens the same one (#/sports/nhl.html, #/sports/nba.html ...).
@@ -880,6 +919,38 @@ burger.onclick=e=>{e.stopPropagation();burger.setAttribute('aria-expanded',menu.
 menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
 document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!burger.contains(e.target))closeMenu()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+// ===== Arcade score and hearts (header). Only this page counts: a tile viewed +75, a link clicked in a tile +250, a favorite +750 =====
+// Three hearts to start. A visit ends after 30 minutes with nothing happening; when the next one starts, the heart for the visit that ended goes away,
+// and at zero hearts the score and the hearts start over. Kept in this browser only (ts_game in localStorage); nothing is sent anywhere.
+const GAME={key:'ts_game',v:75,l:250,f:750,lives:3,gap:30*60*1000,cap:800};let GS=null,gTouchAt=0,gLinkAt=0,gOverT=0;
+const gRead=()=>{try{const o=JSON.parse(localStorage.getItem(GAME.key)||'null');return o&&Number.isFinite(o.score)&&Number.isFinite(o.lives)?o:null}catch{return null}};
+const gWrite=()=>{try{localStorage.setItem(GAME.key,JSON.stringify(GS))}catch{}};
+function gOver(){clearTimeout(gOverT);let d=document.getElementById('gover');if(!d){d=document.createElement('div');d.id='gover';d.className='gover';d.setAttribute('role','status');document.body.appendChild(d)}
+ d.innerHTML='GAME OVER<br>NEW GAME';d.hidden=false;gOverT=setTimeout(()=>{d.hidden=true},4500)}
+function gSync(){const t=Date.now();let s=gRead(),over=false;
+ if(!s)s={score:0,lives:GAME.lives,last:t,v:[],f:[]};
+ else if(t-s.last>GAME.gap){s.lives--;s.v=[];s.f=[];if(s.lives<=0){s.score=0;s.lives=GAME.lives;over=true}}   // the last visit ended
+ if(!Array.isArray(s.v))s.v=[];if(!Array.isArray(s.f))s.f=[];s.last=t;GS=s;gWrite();if(over)gOver();return s}
+const HEART='<svg viewBox="0 0 7 6" aria-hidden="true"><path fill="#ff3b6b" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/><path fill="#fff" d="M1 1h1v1H1z"/></svg>';
+function gDraw(pop){const el=document.getElementById('hud');if(!el||!GS)return;
+ el.innerHTML=`<span>SCORE <b>${String(GS.score).padStart(6,'0')}</b></span><span class="hh" aria-hidden="true">${HEART.repeat(Math.max(0,GS.lives))}</span>`;
+ el.setAttribute('aria-label',`Score ${GS.score}, ${GS.lives} ${GS.lives==1?'heart':'hearts'} left`);el.title=`Score ${GS.score} \u00b7 ${GS.lives} ${GS.lives==1?'heart':'hearts'} left`;
+ if(pop){el.classList.add('pop');clearTimeout(gDraw.t);gDraw.t=setTimeout(()=>el.classList.remove('pop'),220)}}
+function gAward(kind,id){const s=gSync();
+ if(kind=='v'){if(s.v.includes(id))return;s.v.push(id);if(s.v.length>GAME.cap)s.v.shift()}   // a tile counts once per visit (also across reloads)
+ else if(kind=='f'){if(s.f.includes(id))return;s.f.push(id)}                                    // so does a favorite
+ s.score+=GAME[kind];gWrite();gDraw(true)}
+const gIO='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{const h=e.target;   // a tile counts as viewed after half a second on screen
+ if(e.isIntersecting){if(!h._gt&&!(GS&&GS.v.includes(h.dataset.iid)))h._gt=setTimeout(()=>{h._gt=0;gAward('v',h.dataset.iid)},500)}
+ else if(h._gt){clearTimeout(h._gt);h._gt=0}}),{threshold:.3}):null;
+function gWatch(list){if(!gIO)return;list.forEach(h=>{if(h&&h.dataset&&h.dataset.iid&&!h._go){h._go=1;gIO.observe(h)}})}
+function gLink(e){const p=e.composedPath?e.composedPath():[];if(!p.some(n=>n&&n.tagName==='A'&&n.getAttribute&&n.getAttribute('href')))return;
+ const t=Date.now();if(t-gLinkAt<400)return;gLinkAt=t;gAward('l')}
+['click','auxclick'].forEach(ev=>document.getElementById('grid').addEventListener(ev,gLink,true));
+const gTouch=()=>{const t=Date.now();if(t-gTouchAt<20000)return;gTouchAt=t;gSync();gDraw()};   // any activity keeps the visit going (and starts a new one after a long break)
+['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,gTouch,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){gSync();gDraw()}});
+gSync();gDraw();
 ui();slope();route();addEventListener('resize',slope);addEventListener('load',slope);addEventListener('orientationchange',()=>setTimeout(slope,250));
 if(window.ResizeObserver)new ResizeObserver(slope).observe(document.querySelector('.disco'));if(window.visualViewport)visualViewport.addEventListener('resize',slope);
 // iOS/Android sometimes leave the clipped, animated banner unpainted on first load until something forces a re-layout (a zoom, a menu tap). Do that ourselves, a few times early on.
@@ -899,5 +970,5 @@ addEventListener('load',kick);addEventListener('pageshow',kick);document.addEven
 document.fonts&&document.fonts.ready.then(()=>{slope();kick();fitSoon()});[300,1200,3000].forEach(ms=>setTimeout(slope,ms));
 addEventListener('storage',render);setInterval(render,9e5);
 showLoading();sheets();const bootDone=()=>{if(!BOOT)return;BOOT=false;render();kick()};
-Promise.allSettled([()=>TSB.ready,movies,music,software,booksAudio,stocks,futures,deals,sports,trends,diet,scores].map(f=>{try{return Promise.resolve(f())}catch(e){return Promise.resolve()}})).then(()=>{bootDone();SETTLED=true;ORD={};render()});setTimeout(bootDone,8000);   // first draw when everything has arrived (or after 8s)
+Promise.allSettled([()=>TSB.ready,movies,shows,music,software,booksAudio,stocks,futures,deals,sports,trends,diet,scores].map(f=>{try{return Promise.resolve(f())}catch(e){return Promise.resolve()}})).then(()=>{bootDone();SETTLED=true;ORD={};render()});setTimeout(bootDone,8000);   // first draw when everything has arrived (or after 8s)
 </script></body></html>
