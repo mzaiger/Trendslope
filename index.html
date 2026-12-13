@@ -143,7 +143,7 @@ body.site-mode #back{display:flex}
 </header>
 <button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
 <nav id="menu" aria-label="Sites">
- <a href="#/sports"><i style="background:#1B63E0"></i>Sports</a><a href="#/movies"><i style="background:#F08C00"></i>Movies</a><a href="#/shows"><i style="background:#4F8A10"></i>Shows</a><a href="#/music"><i style="background:#E0359B"></i>Music</a><a href="#/books"><i style="background:#8D5524"></i>Books and Podcasts</a><a href="#/software"><i style="background:#0B7285"></i>Software</a><a href="#/deals"><i style="background:#D9480F"></i>SlickDeals</a><a href="#/trends"><i style="background:#7B2CBF"></i>Trending Topics</a><a href="#/stocks"><i style="background:#4338CA"></i>Stocks &amp; Crypto</a><a href="#/futures"><i style="background:#ED1C24"></i>Futures</a><a href="#/diet"><i style="background:#1E9E5A"></i>Single Man's Diet</a>
+ <a href="#/sports"><i style="background:#1B63E0"></i>Sports</a><a href="#/movies"><i style="background:#F08C00"></i>Movies</a><a href="#/shows"><i style="background:#4F8A10"></i>Shows</a><a href="#/music"><i style="background:#E0359B"></i>Music</a><a href="#/books"><i style="background:#8D5524"></i>Books &amp; Audio</a><a href="#/software"><i style="background:#0B7285"></i>Software</a><a href="#/deals"><i style="background:#D9480F"></i>SlickDeals</a><a href="#/trends"><i style="background:#7B2CBF"></i>Trending Topics</a><a href="#/stocks"><i style="background:#4338CA"></i>Stocks &amp; Crypto</a><a href="#/futures"><i style="background:#ED1C24"></i>Futures</a><a href="#/diet"><i style="background:#1E9E5A"></i>Single Man&rsquo;s Diet</a>
 </nav>
 <div id="siteview"></div>
 <button id="totop" type="button" aria-label="Jump back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg> Top</button>
@@ -169,8 +169,8 @@ const U='mzaiger', BRANCH='main';
 const RAW=r=>`https://raw.githubusercontent.com/${U}/${r}/${BRANCH}/`;
 const SITEBASE=window.TS_BASE||'https://marcitech.is-a.dev/';
 const SITEURL=(key,sub)=>SITEBASE+SITE[key]+'/'+(sub||'');
-const SITE={diet:'SingleManDiet',trends:'TrendingTopics',movies:'Movies',shows:'Shows',music:'Music',software:'Software',books:'BooksAudio',stocks:'StocksCrypto',futures:'Futures',deals:'SlickDealsTracker',sports:'SportsDashboard'};const TREND_FILES=[['social_media_trends.json','social_media'],['google_trends.json','google'],['reddit_trends.json','reddit']];
-const COLORS={diet:'#1E9E5A',deals:'#D9480F',sports:'#1B63E0',movies:'#F08C00',shows:'#4F8A10',music:'#E0359B',software:'#0B7285',books:'#8D5524',stocks:'#4338CA',futures:'#ED1C24',trends:'#7B2CBF'};
+const SITE={sports:'SportsDashboard',movies:'Movies',shows:'Shows',music:'Music',books:'BooksAudio',software:'Software',deals:'SlickDealsTracker',trends:'TrendingTopics',stocks:'StocksCrypto',futures:'Futures',diet:'SingleManDiet'};const TREND_FILES=[['social_media_trends.json','social_media'],['google_trends.json','google'],['reddit_trends.json','reddit']];
+const COLORS={sports:'#1B63E0',movies:'#F08C00',shows:'#4F8A10',music:'#E0359B',books:'#8D5524',software:'#0B7285',deals:'#D9480F',trends:'#7B2CBF',stocks:'#4338CA',futures:'#ED1C24',diet:'#1E9E5A'};
 const SLOTS=[['Breakfast',8],['Brunch',10],['Lunch',12],['Dinner',19],['Late dinner',22]];
 const DAY0=864e5;
 const WINS=[['1h',36e5,'1 hour'],['1d',DAY0,'1 day'],['1w',7*DAY0,'1 week'],['1m',30*DAY0,'1 month']];
@@ -730,7 +730,7 @@ const HOSTS=new Map();
 const SPAGE={cfb:'index.html',ncaamb:'ncaamb.html',nfl:'nfl.html',mlb:'mlb.html',nba:'nba.html',nhl:'nhl.html'};   // SportsDashboard page for each sport (college football is its index.html)
 const SPORTL={nfl:'NFL',cfb:'College Football',nhl:'NHL',nba:'NBA',mlb:'MLB',ncaamb:'College Basketball'};
 const SUBS={social_media:'Social Media',google:'Google',reddit:'Reddit',github:'GitHub',steam:'Steam',itunes:'App Store',books:'Books',audiobooks:'Audio Books',podcasts:'Podcasts'},SPN={cfb:'ncaaf'};
-const NAMES={movies:'Movies',shows:'Shows',music:'Music',software:'Software',books:'Books & Audio',stocks:'Stocks & Crypto',futures:'Futures',trends:'Trending Topics',deals:'Slickdeals',sports:'Sports',diet:'Single Man\u2019s Diet'};
+const NAMES={sports:'Sports',movies:'Movies',shows:'Shows',music:'Music',books:'Books & Audio',software:'Software',deals:'SlickDeals',trends:'Trending Topics',stocks:'Stocks & Crypto',futures:'Futures',diet:'Single Man\u2019s Diet'};
 const subOf=i=>i.src=='trends'?SUBS[i.sk]:(i.src=='software'||i.src=='books')?SUBS[i.f]:i.src=='sports'?SPORTL[i.sport]:i.src=='diet'?(DS.getMealSource(i.meal)=='frozen'?'Frozen':'Fast Food'):i.src=='stocks'?(i.idx?'Index':i.coin?'Crypto':'Stock'):i.src=='futures'?(i.pf=='kalshi'?'Kalshi':'Polymarket'):'';
 let tileDrag=null;const srcPtr=(sl,e)=>{const r=sl.getBoundingClientRect();return(r.width&&(e.clientX-r.left)/r.width>=.5)?'fast':'frozen'};
 function togDesc(d,b){if(!d)return;const open=d.classList.contains('clamp');d.classList.toggle('clamp',!open);
@@ -837,7 +837,7 @@ function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),
 function ui(){const btn=(a,k,v,n)=>`<button class="tab ${S[k]==v?'on':''}" data-${a}="${v}">${n}</button>`;
  document.getElementById('tabs').innerHTML=[['live','Live stream'],['fav','Favorites']].map(([v,n])=>btn('tab','tab',v,n)).join('');
  document.getElementById('sorts').innerHTML=SORTS.map(([v,n])=>btn('sort','sort',v,n)).join('');
- document.getElementById('srcs').innerHTML=['sports','movies','shows','music','books','software','deals','trends','stocks','futures','diet'].map((k,n)=>`<button class="chip2 ${S.hide.includes(k)?'':'on'}" data-hide="${k}"${S.hide.includes(k)?'':` style="background:${COLORS[k]}"`}>${({books:'Books & Pods',deals:'Deals',diet:'Diet'})[k]||NAMES[k]}</button>`).join('');}
+ document.getElementById('srcs').innerHTML=['sports','movies','shows','music','books','software','deals','trends','stocks','futures','diet'].map((k,n)=>`<button class="chip2 ${S.hide.includes(k)?'':'on'}" data-hide="${k}"${S.hide.includes(k)?'':` style="background:${COLORS[k]}"`}>${({deals:'Deals',diet:'Diet'})[k]||NAMES[k]}</button>`).join('');}
 document.addEventListener('click',e=>{const t=e.target,d=t.dataset;if(!d)return;let ch=0,pre=null;
  if(d.tab){S.tab=d.tab;sc('ts_tab',S.tab);ch=1;if(S.tab=='fav'&&!BOOT)pre=favMS}
  if(d.sort){S.sort=d.sort;sc('ts_sort2',S.sort);ch=1}
