@@ -19,7 +19,9 @@ button{font-family:inherit;cursor:pointer}
 @keyframes twinkle{50%{opacity:.15}}
 .hero{position:relative;max-width:1700px;margin:0 auto;padding:18px 24px 10px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .hero img{width:240px;max-width:44vw;height:auto;border-radius:14px;border:3px solid #00ffd0;box-shadow:0 0 24px #ff2fa0,0 0 8px #00ffd0;transform:rotate(-3deg)}
-h1{font-family:'Press Start 2P','Courier New',monospace;font-weight:400;text-transform:uppercase;font-size:clamp(40px,9vw,84px);line-height:1;margin:0;letter-spacing:.02em;color:#fff;-webkit-text-stroke:.055em #fff;text-shadow:.04em .04em 0 #f2429f,.08em .08em 0 #f2429f,.12em .12em 0 #f2429f,.16em .16em 0 #8a24b5,.20em .20em 0 #6a1b96,.24em .24em 0 #4c1478,.28em .28em .08em rgba(32,6,72,.6)}   /* 8-bit arcade name: white pixel letters with a stacked pink drop shadow, then deeper purple layers for the 3D depth */
+h1{font-family:'Press Start 2P','Courier New',monospace;font-weight:400;text-transform:uppercase;font-size:clamp(40px,9vw,84px);line-height:1;margin:0;letter-spacing:.02em;position:relative;color:var(--logo-low);-webkit-text-stroke:.055em var(--logo-low);text-shadow:.04em .04em 0 #f2429f,.08em .08em 0 #f2429f,.12em .12em 0 #f2429f,.16em .16em 0 #8a24b5,.20em .20em 0 #6a1b96,.24em .24em 0 #4c1478,.28em .28em .08em rgba(32,6,72,.6)}   /* 8-bit arcade name: two-tone letters (white on top, --logo-low underneath) with a stacked pink drop shadow that deepens into purple */
+h1::after{content:attr(data-t);content:attr(data-t) / '';position:absolute;left:0;top:0;white-space:nowrap;color:#fff;-webkit-text-stroke:.055em #fff;text-shadow:none;clip-path:inset(0 0 55% 0);pointer-events:none}   /* the white top half: a copy of the name clipped to the top 45% of the line box (the letters' own height ends at 87%) */
+:root{--logo-low:#2ee6d6}   /* bottom half color of the name */
 .tag{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin:10px 0 0;color:#00ffd0}
 .slope{position:absolute;left:0;bottom:6px;height:30px;line-height:30px;transform-origin:0 100%;white-space:nowrap;overflow:hidden;z-index:2;pointer-events:none}
 .slope .tr{display:inline-block;font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.22em;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.4)}   /* scrolled by script (see marquee) */
@@ -94,7 +96,7 @@ body.site-mode .disco{flex:none}
 .hud b{font-weight:400;color:#ffe45e}.hud.pop b{color:#fff}
 .hud .hh{display:inline-flex;align-items:center;gap:3px}
 .hud svg{width:12px;height:10.3px;display:block;shape-rendering:crispEdges}
-.gover{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;background:#2a0a4a;color:#fff;border:2px solid #f2429f;padding:9px 12px;font:8px/1.5 'Press Start 2P','Courier New',monospace;letter-spacing:.04em;text-align:center;box-shadow:3px 3px 0 #f2429f;max-width:92vw}.gover[hidden]{display:none}
+.gover{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99999;background:#2a0a4a;color:#fff;border:3px solid #f2429f;padding:14px 18px;font:10px/1.6 'Press Start 2P','Courier New',monospace;letter-spacing:.04em;text-align:center;box-shadow:4px 4px 0 #f2429f;max-width:92vw;cursor:pointer}.gover b{font-weight:400;color:#ffe45e;font-size:16px}.gover i{font-style:normal;color:#ffe45e}.gover[hidden]{display:none}
 @media(min-width:1280px){.hud{font-size:10px}}
 
 .disco .tag{display:none}
@@ -134,7 +136,7 @@ body.site-mode #back{display:flex}
 <header class="disco">
  <div class="hero">
   <img src="runner.gif" alt="Trendslope runner" width="240" height="160">
-  <div><h1>Trendslope</h1><p class="tag">Run the slope · dodge the noise · catch the trends</p>
+  <div><h1 data-t="Trendslope">Trendslope</h1><p class="tag">Run the slope · dodge the noise · catch the trends</p>
    <p class="tag">No Ads · No Database · No Comments</p><div class="hud" id="hud" title="Score and lives"></div></div>
  </div>
  <div class="slope" id="slope"><span class="tr" id="mq">TRENDSLOPE</span></div>
@@ -739,7 +741,7 @@ function fitMore(){const g=document.getElementById('grid');if(!g||g.offsetParent
  rows.forEach(([b,x])=>{b.hidden=x})}
 function fitSoon(){if(fitSoon.t)return;fitSoon.t=requestAnimationFrame(()=>{fitSoon.t=0;fitMore()})}
 function host(i){let h=HOSTS.get(i.id);if(h)return h;h=document.createElement('div');h.className='tile';h.dataset.iid=i.id;const r=h.attachShadow({mode:'open'});r.adoptedStyleSheets=[SHEETS[i.src],BASE];
- r.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('fav-input')){const it=CUR.get(t.dataset.id);if(it&&FAV[it.src]){FAV[it.src].set(it,t.checked);if(t.checked)gAward('f',it.id)}}});
+ r.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('fav-input')){const it=CUR.get(t.dataset.id);if(it&&FAV[it.src]){FAV[it.src].set(it,t.checked);if(t.checked)gAward('f',it.id);gOther(true)}}});
  r.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const ic=t.closest('.day-card .src-ic');if(ic){const c=ic.closest('.src-ctl');dietEdit(wkOf(c),P=>DS.setPool(P.week,+c.dataset.day,c.dataset.slot,ic.dataset.src));return}
   const pb=t.closest('.day-card .pick-btn');if(pb){dietSelect(wkOf(pb),+pb.dataset.day,pb.dataset.slot);return}
@@ -919,28 +921,32 @@ burger.onclick=e=>{e.stopPropagation();burger.setAttribute('aria-expanded',menu.
 menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
 document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!burger.contains(e.target))closeMenu()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-// ===== Arcade score and hearts (header). Only this page counts: a tile viewed +75, a link clicked in a tile +250, a favorite +750, a sports bet +500 =====
+// ===== Arcade score and hearts (header): a tile viewed +75, a link clicked in a tile +250, a favorite +750, a sports bet +500, a menu item +350; favorites on the other pages +750 and a diet week +1500 =====
+// The tile views, links, favorites and bets only count on this page; the other pages are picked up from their saved favorites and weeks (see below).
 // Three hearts to start. A visit ends after 30 minutes with nothing happening; when the next one starts, the heart for the visit that ended goes away,
 // and at zero hearts the score and the hearts start over. Kept in this browser only (ts_game in localStorage); nothing is sent anywhere.
-const GAME={key:'ts_game',v:75,l:250,f:750,b:500,lives:3,gap:30*60*1000,cap:800};let GS=null,gTouchAt=0,gLinkAt=0,gOverT=0;
+const GAME={key:'ts_game',v:75,l:250,f:750,b:500,m:350,d:1500,lives:3,gap:30*60*1000,cap:800};let GS=null,gTouchAt=0,gLinkAt=0,gOverT=0;
 const gRead=()=>{try{const o=JSON.parse(localStorage.getItem(GAME.key)||'null');return o&&Number.isFinite(o.score)&&Number.isFinite(o.lives)?o:null}catch{return null}};
 const gWrite=()=>{try{localStorage.setItem(GAME.key,JSON.stringify(GS))}catch{}};
-function gOver(){clearTimeout(gOverT);let d=document.getElementById('gover');if(!d){d=document.createElement('div');d.id='gover';d.className='gover';d.setAttribute('role','status');document.body.appendChild(d)}
- d.innerHTML='GAME OVER<br>NEW GAME';d.hidden=false;gOverT=setTimeout(()=>{d.hidden=true},4500)}
-function gSync(){const t=Date.now();let s=gRead(),over=false;
- if(!s)s={score:0,lives:GAME.lives,last:t,v:[],f:[],b:[]};
- else if(t-s.last>GAME.gap){s.lives--;s.v=[];s.f=[];s.b=[];if(s.lives<=0){s.score=0;s.lives=GAME.lives;over=true}}   // the last visit ended
- if(!Array.isArray(s.v))s.v=[];if(!Array.isArray(s.f))s.f=[];if(!Array.isArray(s.b))s.b=[];s.last=t;GS=s;gWrite();if(over)gOver();return s}
+function gOver(fin,hi,rec){clearTimeout(gOverT);let d=document.getElementById('gover');if(!d){d=document.createElement('div');d.id='gover';d.className='gover';d.setAttribute('role','status');d.addEventListener('click',()=>{d.hidden=true});document.body.appendChild(d)}
+ const p=n=>String(n).padStart(6,'0');   // the score of the game that just ended, and the best score ever (or a notice when this game set it)
+ d.innerHTML=`GAME OVER<br><br>YOUR SCORE<br><b>${p(fin)}</b><br><br>${rec?'<i>NEW HI SCORE!</i>':`HI SCORE<br><b>${p(hi)}</b>`}<br><br>NEW GAME`;d.hidden=false;gOverT=setTimeout(()=>{d.hidden=true},9000)}
+function gSync(){const t=Date.now();let s=gRead(),over=null;
+ if(!s)s={score:0,lives:GAME.lives,last:t,v:[],f:[],b:[],hi:0,rec:false};
+ else if(t-s.last>GAME.gap){s.lives--;s.v=[];s.f=[];s.b=[];   // the last visit ended
+  if(s.lives<=0){if(s.score>(s.hi||0)){s.hi=s.score;s.rec=true}over={fin:s.score,hi:s.hi||0,rec:!!s.rec&&s.score>0};s.score=0;s.lives=GAME.lives;s.rec=false}}   // game over: hi keeps the best score ever, rec says this game set it
+ if(!Array.isArray(s.v))s.v=[];if(!Array.isArray(s.f))s.f=[];if(!Array.isArray(s.b))s.b=[];if(!Number.isFinite(s.hi))s.hi=0;s.last=t;GS=s;gWrite();if(over)gOver(over.fin,over.hi,over.rec);return s}
 const HEART='<svg viewBox="0 0 7 6" aria-hidden="true"><path fill="#ff3b6b" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/><path fill="#fff" d="M1 1h1v1H1z"/></svg>';
 function gDraw(pop){const el=document.getElementById('hud');if(!el||!GS)return;
  el.innerHTML=`<span>SCORE <b>${String(GS.score).padStart(6,'0')}</b></span><span class="hh" aria-hidden="true">${HEART.repeat(Math.max(0,GS.lives))}</span>`;
- el.setAttribute('aria-label',`Score ${GS.score}, ${GS.lives} ${GS.lives==1?'heart':'hearts'} left`);el.title=`Score ${GS.score} \u00b7 ${GS.lives} ${GS.lives==1?'heart':'hearts'} left`;
+ el.setAttribute('aria-label',`Score ${GS.score}, hi score ${GS.hi||0}, ${GS.lives} ${GS.lives==1?'heart':'hearts'} left`);el.title=`Score ${GS.score} \u00b7 Hi ${GS.hi||0} \u00b7 ${GS.lives} ${GS.lives==1?'heart':'hearts'} left`;
  if(pop){el.classList.add('pop');clearTimeout(gDraw.t);gDraw.t=setTimeout(()=>el.classList.remove('pop'),220)}}
 function gAward(kind,id){const s=gSync();
  if(kind=='v'){if(s.v.includes(id))return;s.v.push(id);if(s.v.length>GAME.cap)s.v.shift()}   // a tile counts once per visit (also across reloads)
  else if(kind=='f'){if(s.f.includes(id))return;s.f.push(id)}                                    // so does a favorite
+ else if(kind=='d'){if(!Array.isArray(s.wk))s.wk=[];if(s.wk.includes(id))return;s.wk.push(id);if(s.wk.length>200)s.wk.shift()}   // a diet week counts once, ever
  else if(kind=='b'){if(s.b.includes(id))return;s.b.push(id)}                                    // and a bet (one per spread/moneyline slot or over/under slot of a game)
- s.score+=GAME[kind];gWrite();gDraw(true)}
+ s.score+=GAME[kind];if(s.score>(s.hi||0)){s.hi=s.score;s.rec=true}gWrite();gDraw(true)}
 const gIO='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{const h=e.target;   // a tile counts as viewed after half a second on screen
  if(e.isIntersecting){if(!h._gt&&!(GS&&GS.v.includes(h.dataset.iid)))h._gt=setTimeout(()=>{h._gt=0;gAward('v',h.dataset.iid)},500)}
  else if(h._gt){clearTimeout(h._gt);h._gt=0}}),{threshold:.3}):null;
@@ -951,6 +957,32 @@ function gLink(e){const p=e.composedPath?e.composedPath():[];if(!p.some(n=>n&&n.
 const gTouch=()=>{const t=Date.now();if(t-gTouchAt<20000)return;gTouchAt=t;gSync();gDraw()};   // any activity keeps the visit going (and starts a new one after a long break)
 ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,gTouch,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){gSync();gDraw()}});
+// ----- Other pages: favorites made on the sites (Movies, Music, ...) and diet weeks the planner generates. They are read from the same storage the sites already write to
+// (TSB.get), compared with what was there before, so no other repo changes. A change of more than a few at once (a data transfer, a restore) is just the new baseline. -----
+const GFAV=['movies_favs','shows_favs','music_favs','stocks_favs','futures_favs','software_favs2','ba_favs','trending_favorites','slickdeals_favorites'];
+const gSeen={};
+const gIds=raw=>{try{const v=JSON.parse(raw);return Array.isArray(v)?v.map(String):(v&&typeof v=='object'?Object.keys(v):[])}catch{return[]}};
+const gWeeks=raw=>{try{const v=JSON.parse(raw);return(Array.isArray(v)?v:[v]).filter(w=>w&&Array.isArray(w.days)).map(w=>w.days.map(d=>d&&d.date).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')).sort().join(',')).filter(Boolean)}catch{return[]}};
+function gOther(silent){
+ const s=gSync(),first=!s.fb;let dirty=false,fav=[],wk=[];
+ if(first){s.fb={};dirty=true}
+ for(const k of GFAV){const raw=TSB.get(k),cur=raw==null?[]:gIds(raw),old=s.fb[k];
+  if(old&&gSeen[k]===raw)continue;gSeen[k]=raw;
+  if(!old){s.fb[k]=cur;dirty=true;continue}                                  // first time this key is seen: baseline only
+  const have=new Set(old),add=cur.filter(id=>!have.has(id));
+  if(add.length||cur.length!==old.length){s.fb[k]=cur;dirty=true}
+  add.forEach(id=>fav.push(`fav:${k}:${id}`))}
+ const sw=TSB.get('singleManSavedWeeks')||'',cw=TSB.get('singleManCurrentWeek')||'',wr=sw+'|'+cw;      // a week = its set of dates, so regenerating the same week is not a new week
+ if(gSeen.wk!==wr||!Array.isArray(s.wk)){gSeen.wk=wr;const cur=[...new Set([...gWeeks(sw||'null'),...gWeeks(cw||'null')])];
+  if(!Array.isArray(s.wk)){s.wk=cur.slice(-200);dirty=true}else wk=cur.filter(x=>!s.wk.includes(x))}
+ if(silent||first||fav.length>4||wk.length>2){if(wk.length){s.wk=[...s.wk,...wk].slice(-200);dirty=true}wk=[];fav=[]}   // baseline only
+ if(dirty){GS=s;gWrite()}
+ fav.forEach(id=>gAward('f',id));wk.forEach(x=>gAward('d',x))}
+let gOT=0;const gOtherSoon=()=>{clearTimeout(gOT);gOT=setTimeout(()=>gOther(false),400)};
+addEventListener('storage',gOtherSoon);                                      // the bridge (or the browser) says the sites changed something
+TSB.ready.then(()=>setTimeout(()=>gOther(true),1500));                       // what is there when the page opens is the baseline
+setInterval(()=>{if(!document.hidden)gOther(false)},10000);
+let gMenuAt=0;document.getElementById('menu').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a');if(!a)return;const t=Date.now();if(t-gMenuAt<400)return;gMenuAt=t;gAward('m')},true);   // any menu item +350
 // A sports bet = a pick on a game's spread/moneyline slot or its over/under slot (picks-store.js keeps one pick per slot). +500 when a slot goes from no pick to a pick;
 // switching sides or clearing does not count, and a slot only counts once per visit. Checked from the same click that makes the pick (gBets runs first, gBetPost after the toggle).
 let gBetPre=null;
