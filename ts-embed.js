@@ -4,7 +4,8 @@
    1) says hello (with the page it is on), so Trendslope knows this site can cooperate and can keep its address on that page,
    2) leaves room at the top of the page for Trendslope's banner (Trendslope sends how much), and
    3) reports how far the page has scrolled, so the banner can slide away with it, and
-   4) scrolls the page back to the top when Trendslope's Top button is tapped.
+   4) scrolls the page back to the top when Trendslope's Top button is tapped, and
+   5) reports the cards (tiles) you scroll to, so Trendslope's arcade score can count them (+75 each, once per visit).
    The page keeps scrolling by itself inside its frame, so its own sticky bars, popups and fixed buttons all keep working normally. */
 (()=>{
 if(window.parent===window)return;
@@ -38,4 +39,16 @@ addEventListener('message',e=>{
  }
  else if(m.type==='top'){try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}}   // Trendslope's Top button
 });
+
+// tile views -> Trendslope's arcade score. A tile is a card (.card, or the diet planner's .day-card) that stays on screen for half a second. Each one is reported once, as the site
+// plus a short hash of the card's text (so it is still the same tile after the page redraws it), and Trendslope counts it once per visit. Nothing is sent outside Trendslope.
+{const SEL='.card,.day-card',site=location.pathname.split('/')[1]||'home',seen=new Set(),batch=[];let bt=0,st=0;
+ const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+ const flush=()=>{bt=0;if(batch.length)post({type:'view',ids:batch.splice(0,20)});if(batch.length)bt=setTimeout(flush,300)};
+ const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;
+  if(e.isIntersecting){if(!el._tsT)el._tsT=setTimeout(()=>{el._tsT=0;const t=(el.innerText||'').replace(/\s+/g,' ').trim().slice(0,200);if(!t)return;const id=site+':'+hash(t);if(seen.has(id))return;seen.add(id);batch.push(id);if(!bt)bt=setTimeout(flush,300)},500)}
+  else if(el._tsT){clearTimeout(el._tsT);el._tsT=0}}),{threshold:.3}):null;
+ const scan=()=>{if(!io)return;document.querySelectorAll(SEL).forEach(el=>{if(!el._tsO){el._tsO=1;io.observe(el)}})};
+ const later=()=>{clearTimeout(st);st=setTimeout(scan,300)};
+ later();addEventListener('load',later);try{new MutationObserver(later).observe(document.documentElement,{childList:true,subtree:true})}catch{}}
 })();

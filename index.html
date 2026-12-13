@@ -755,7 +755,7 @@ function host(i){let h=HOSTS.get(i.id);if(h)return h;h=document.createElement('d
  r.addEventListener('keydown',e=>{const sl=e.target.closest&&e.target.closest('.day-card .src-slider');if(!sl)return;const c=sl.closest('.src-ctl');let nx=null;
   if(['ArrowLeft','ArrowDown','Home'].includes(e.key))nx='frozen';else if(['ArrowRight','ArrowUp','End'].includes(e.key))nx='fast';else if(e.key===' '||e.key==='Enter')nx=sl.dataset.src==='fast'?'frozen':'fast';
   if(!nx)return;e.preventDefault();dietEdit(wkOf(c),P=>DS.setPool(P.week,+c.dataset.day,c.dataset.slot,nx))});
- gBets(r);PS.attachPickHandlers(r,()=>{gBetPost();render()});PS.attachGeminiHandlers(r);h._r=r;HOSTS.set(i.id,h);return h}
+ gBets(r);PS.attachPickHandlers(r,()=>{gBetPost();gOther(true);render()});PS.attachGeminiHandlers(r);h._r=r;HOSTS.set(i.id,h);return h}
 // what the Live stream holds for a time filter W (before the source chips)
 function liveList(W){const lo=now-W,hi=now+Math.min(W,DAY/2),eod=new Date(now);eod.setHours(23,59,59,999);
  // trending feeds ignore the time window: social = top 20, Reddit = top 25 (by rank); Google = past hour (up to 25) + top 20 of the whole JSON, deduped
@@ -910,7 +910,8 @@ addEventListener('message',e=>{const f=sv.firstElementChild;if(!f||e.source!==f.
  let ok=false;try{ok=e.origin===new URL(f.dataset.u).origin}catch{}if(!ok)return;
  if(m.type!=='scroll')dbg('ts-embed: '+m.type+' from '+e.origin+(m.path?' '+m.path:''));
  if(m.type==='hello'){if(!f._coop){f._coop=1;document.body.classList.add('coop');cancelAnimationFrame(FOLLOW);try{f._unpad&&f._unpad()}catch{}}shiftHdr(0);setTop(false);fitView();sendPad();followPath(f,m.path)}
- else if(m.type==='scroll'&&f._coop&&typeof m.y=='number'){const hd=document.querySelector('.disco'),py=Math.max(0,m.y)*(f._sk||1);shiftHdr(Math.min(py,hd.offsetHeight));setTop(topShown(py))}});
+ else if(m.type==='scroll'&&f._coop&&typeof m.y=='number'){const hd=document.querySelector('.disco'),py=Math.max(0,m.y)*(f._sk||1);shiftHdr(Math.min(py,hd.offsetHeight));setTop(topShown(py))}
+ else if(m.type==='view'&&Array.isArray(m.ids)){m.ids.slice(0,20).forEach(id=>{if(typeof id==='string')gAward('v','site:'+id.slice(0,90))})}});
 function route(){const m=location.hash.match(/^#\/(\w+)(?:\/(.*))?$/);if(m&&SITE[m[1]])showSite(m[1],m[2]||'');else showMain()}
 const repaintSports=()=>{if(document.body.dataset.site=='sports')paint(sportsBg())};
 addEventListener('storage',repaintSports);TSB.ready.then(repaintSports);try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',repaintSports)}catch{}
@@ -957,14 +958,19 @@ function gLink(e){const p=e.composedPath?e.composedPath():[];if(!p.some(n=>n&&n.
 const gTouch=()=>{const t=Date.now();if(t-gTouchAt<20000)return;gTouchAt=t;gSync();gDraw()};   // any activity keeps the visit going (and starts a new one after a long break)
 ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,gTouch,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){gSync();gDraw()}});
-// ----- Other pages: favorites made on the sites (Movies, Music, ...) and diet weeks the planner generates. They are read from the same storage the sites already write to
+// ----- Other pages: favorites made on the sites (Movies, Music, ...), bets made on the Sports page and diet weeks the planner generates. They are read from the same storage the sites already write to
 // (TSB.get), compared with what was there before, so no other repo changes. A change of more than a few at once (a data transfer, a restore) is just the new baseline. -----
 const GFAV=['movies_favs','shows_favs','music_favs','stocks_favs','futures_favs','software_favs2','ba_favs','trending_favorites','slickdeals_favorites'];
 const gSeen={};
 const gIds=raw=>{try{const v=JSON.parse(raw);return Array.isArray(v)?v.map(String):(v&&typeof v=='object'?Object.keys(v):[])}catch{return[]}};
 const gWeeks=raw=>{try{const v=JSON.parse(raw);return(Array.isArray(v)?v:[v]).filter(w=>w&&Array.isArray(w.days)).map(w=>w.days.map(d=>d&&d.date).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')).sort().join(',')).filter(Boolean)}catch{return[]}};
+const gKeys=pre=>{const o=[];try{if(TSB.on&&TSB.M)TSB.M.forEach((v,k)=>{if(k.startsWith(pre))o.push(k)});else for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(pre))o.push(k)}}catch{}return o};
+// every spread/moneyline or over/under slot that has a pick right now, named sport_game_slot like the main page names a bet. The Sports page keeps picks as fb_pick_<name> = {x: expires, v: JSON of {main,total}}
+const gPickSlots=()=>{const o=[];for(const k of gKeys('fb_pick_')){try{const w=JSON.parse(TSB.get(k)||'null'),m=/^pick_([^_]+)_(.+)$/.exec(k.slice(8));if(!w||!m||typeof w.x!='number'||Date.now()>=w.x||typeof w.v!='string')continue;
+  const g=JSON.parse(w.v);if(!g||typeof g!='object')continue;const wrapped='main'in g||'total'in g;
+  (wrapped?[g.main?'main':'',g.total?'total':'']:['main']).filter(Boolean).forEach(sl=>o.push(`${m[1]}_${m[2]}_${sl}`))}catch{}}return o};
 function gOther(silent){
- const s=gSync(),first=!s.fb;let dirty=false,fav=[],wk=[];
+ const s=gSync(),first=!s.fb;let dirty=false,fav=[],wk=[],bets=[];
  if(first){s.fb={};dirty=true}
  for(const k of GFAV){const raw=TSB.get(k),cur=raw==null?[]:gIds(raw),old=s.fb[k];
   if(old&&gSeen[k]===raw)continue;gSeen[k]=raw;
@@ -975,9 +981,12 @@ function gOther(silent){
  const sw=TSB.get('singleManSavedWeeks')||'',cw=TSB.get('singleManCurrentWeek')||'',wr=sw+'|'+cw;      // a week = its set of dates, so regenerating the same week is not a new week
  if(gSeen.wk!==wr||!Array.isArray(s.wk)){gSeen.wk=wr;const cur=[...new Set([...gWeeks(sw||'null'),...gWeeks(cw||'null')])];
   if(!Array.isArray(s.wk)){s.wk=cur.slice(-200);dirty=true}else wk=cur.filter(x=>!s.wk.includes(x))}
- if(silent||first||fav.length>4||wk.length>2){if(wk.length){s.wk=[...s.wk,...wk].slice(-200);dirty=true}wk=[];fav=[]}   // baseline only
+ const pk=gPickSlots();
+ if(!Array.isArray(s.pk)){s.pk=pk;dirty=true}
+ else{const hv=new Set(s.pk),nw=pk.filter(x=>!hv.has(x));if(nw.length||pk.length!==s.pk.length){s.pk=pk;dirty=true}if(nw.length<=4)bets=nw}   // a bet made on the Sports page
+ if(silent||first||fav.length>4||wk.length>2){if(wk.length){s.wk=[...s.wk,...wk].slice(-200);dirty=true}wk=[];fav=[];bets=[]}   // baseline only
  if(dirty){GS=s;gWrite()}
- fav.forEach(id=>gAward('f',id));wk.forEach(x=>gAward('d',x))}
+ fav.forEach(id=>gAward('f',id));wk.forEach(x=>gAward('d',x));bets.forEach(id=>gAward('b',id))}
 let gOT=0;const gOtherSoon=()=>{clearTimeout(gOT);gOT=setTimeout(()=>gOther(false),400)};
 addEventListener('storage',gOtherSoon);                                      // the bridge (or the browser) says the sites changed something
 TSB.ready.then(()=>setTimeout(()=>gOther(true),1500));                       // what is there when the page opens is the baseline
