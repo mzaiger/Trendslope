@@ -25,6 +25,8 @@ h1::after{content:attr(data-t);content:attr(data-t) / '';position:absolute;left:
 .tag{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin:10px 0 0;color:#00ffd0}
 .slope{position:absolute;left:0;bottom:6px;height:30px;line-height:30px;transform-origin:0 100%;white-space:nowrap;overflow:hidden;z-index:2;pointer-events:none}
 .slope .tr{display:inline-block;font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.22em;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.4)}   /* scrolled by script (see marquee) */
+ .slope-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}   /* clips the ticker (about 30px wider than the screen) so it can't widen the page on Android */
+html{overflow-x:clip}   /* backstop: nothing can make the page wider than the screen (clip, not hidden, so sticky .controls keeps working) */
 main{max-width:1700px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}   /* viewport-fit=cover: the page runs under Safari's bars, so keep content clear of the notch / home indicator */
 .controls{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;padding:10px 0;background:linear-gradient(var(--bg) 78%,transparent)}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
@@ -139,7 +141,7 @@ body.site-mode #back{display:flex}
   <div><h1 data-t="Trendslope">Trendslope</h1><p class="tag">Run the slope · dodge the noise · catch the trends</p>
    <p class="tag">No Ads · No Database · No Comments</p><div class="hud" id="hud" title="Score and lives"></div></div>
  </div>
- <div class="slope" id="slope"><span class="tr" id="mq">TRENDSLOPE</span></div>
+ <div class="slope-clip"><div class="slope" id="slope"><span class="tr" id="mq">TRENDSLOPE</span></div></div>
 </header>
 <button id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
 <nav id="menu" aria-label="Sites">
