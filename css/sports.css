@@ -1022,3 +1022,24 @@ footer{
 .tile-body.row-view .card-top{display:flex; justify-content:space-between; align-items:center; width:auto;}
 .tile-body.row-view .card-top .score-badge,.tile-body.row-view .card-top .channel-pill{grid-column:auto; grid-row:auto;}
 .tile-body.row-view .matchup,.tile-body.row-view .subline,.tile-body.row-view table.odds,.tile-body.row-view .no-odds,.tile-body.row-view .pick-toolbar{width:auto; grid-column:auto; grid-row:auto;}}
+
+/* Score links (ESPN + the sport's own site) under the date / venue line.
+   The negative top margin tucks them up under the date line (the subline's bottom margin collapses into it). */
+.game-links{display:flex; justify-content:center; flex-wrap:wrap; gap:0.4rem; margin:-0.45rem 0 0.9rem;}
+.game-link{
+  display:inline-flex; align-items:center; gap:0.35rem; min-width:0;
+  font-family:var(--font-body); font-weight:600; font-size:0.72rem; line-height:1;
+  color:var(--dim); background:var(--bg-panel2);
+  border:1px solid var(--line); border-radius:8px; padding:0.34rem 0.55rem;
+  text-decoration:none; white-space:nowrap;
+  transition:border-color .12s ease, color .12s ease;
+}
+.game-link:hover{border-color:var(--turf); color:var(--chalk);}
+.game-link:focus-visible{outline:2px solid var(--turf-bright); outline-offset:2px;}
+.game-link-ico{width:0.9rem; height:0.9rem; flex:none; display:block; border-radius:3px;}
+.game-link-arrow{font-size:0.72rem; line-height:1; color:var(--turf-bright);}
+@media (max-width:600px){
+  .tile-body:not(.row-view) .game-link{font-size:0.82rem; padding:0.45rem 0.75rem;}
+  .tile-body:not(.row-view) .game-link-ico{width:1rem; height:1rem;}
+  .tile-body:not(.row-view) .game-link-arrow{font-size:0.82rem;}
+}
