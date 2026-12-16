@@ -32,6 +32,12 @@ main{max-width:1700px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right
 .tabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
 .tab{font-family:Oswald;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:13px;color:var(--dim);background:none;border:0;border-radius:999px;padding:7px 15px}
 .tab.on{background:var(--blue);color:#fff}
+#refresh{flex:0 0 auto}
+#refresh .tab{padding:7px 22px;letter-spacing:.08em;font-weight:700}   /* Refresh: the slider look as one big blue button */
+#refresh .tab:hover{filter:brightness(.9)}
+#refresh .tab:active{transform:scale(.96)}
+#refresh .tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#refresh .tab:disabled{opacity:.7;cursor:default}
 .mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--dim)}
 .btn{background:var(--panel);border:1px solid var(--line);color:var(--blue);border-radius:6px;padding:6px 11px;font-family:'IBM Plex Mono',monospace;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:8px}
@@ -122,8 +128,10 @@ body.site-mode #back{display:flex}
  main{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
  .controls{gap:6px 8px;padding:8px 0;justify-content:flex-start;flex-wrap:nowrap}
  .controls .tabs{flex-wrap:nowrap;flex:0 0 auto;gap:2px;padding:2px}
- .controls .mono{margin-left:auto;white-space:nowrap}
+ .controls #refresh{margin-left:auto}
  .tab{font-size:11px;padding:6px 9px;white-space:nowrap}
+ .controls .tab{font-size:clamp(8px,calc((100vw - 66px) / 30.2),11px);padding:.55em .8em}   /* the three controls always share one line: the font shrinks on narrow phones (full size from about 410px wide) */
+ .controls #refresh .tab{padding:.55em 1em;letter-spacing:.06em}
  .mono{font-size:10.2px}
  .btn{font-size:10.2px;padding:5px 9px}
  .srcs{gap:4px}
@@ -155,7 +163,7 @@ body.site-mode #back{display:flex}
  <div class="controls">
   <div class="tabs" id="tabs"></div>
   <div class="tabs" id="sorts"></div>
-  <div class="mono"><span id="count"></span></div>
+  <div class="tabs" id="refresh"><button type="button" class="tab on" id="refreshBtn" title="Load the newest tiles">Refresh</button></div>
  </div>
  <div class="srcs" id="srcs"></div>
  <div class="loading" id="loading" role="status" hidden>Loading&hellip;</div>
@@ -182,7 +190,8 @@ const DAY=864e5; let now=Date.now();
 const gc=(k,f)=>{const m=document.cookie.match('(?:^|; )'+k+'=([^;]*)');try{return m?JSON.parse(decodeURIComponent(m[1])):f}catch{return f}};
 const sc=(k,v)=>{document.cookie=`${k}=${encodeURIComponent(JSON.stringify(v))};max-age=31536000;path=/;SameSite=Lax`};
 const hs=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
-const J=async u=>{try{const r=await fetch(u+'?v='+Math.floor(now/9e5));return r.ok?await r.json():null}catch{return null}};
+const BUST=(()=>{try{const b=sessionStorage.getItem('ts_bust');if(b){sessionStorage.removeItem('ts_bust');return b}}catch{}return Math.floor(Date.now()/9e5)})();   // the ?v= value on every feed request: a 15-minute slot on a normal load, the exact time right after the Refresh button (that load skips the cache)
+const J=async u=>{try{const r=await fetch(u+'?v='+BUST);return r.ok?await r.json():null}catch{return null}};
 const pick=o=>({title:o.title||o.name||o.topic||o.query||o.meal||o.item||'',img:o.image||o.img||o.poster||o.thumb||o.logo||'',url:o.url||o.link||'',desc:o.desc||o.description||o.summary||''});
 const arr=(o,d=0)=>{if(Array.isArray(o)&&o.length>2&&o[0]&&typeof o[0]=='object'&&pick(o[0]).title)return o;if(o&&typeof o=='object'&&d<4)for(const v of Object.values(o)){const r=arr(v,d+1);if(r)return r}};
 const lim=(a,n)=>a.slice(0,n);
@@ -313,8 +322,8 @@ async function futures(){const d=await J(RAW(SITE.futures)+'data/board.json');if
   pick.forEach(x=>out.push({id:'fu'+x.id.replace(/\W/g,''),src:'futures',pf:p,raw:x,title:x.t,ts:now,fo:[pv.indexOf(x)*2+1+k,p24.indexOf(x)*2+1+k]}))}   // fo: sort key for Popular and for Latest (Kalshi #1, Polymarket #1, Kalshi #2 ...)
  add(out)}
 const hid=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
-async function deals(){try{const seenD=new Set();const r=await fetch(RAW(SITE.deals)+'deals.xml?v='+Math.floor(now/9e5));const x=new DOMParser().parseFromString(await r.text(),'text/xml');
- const EX=new Map();try{const xr=new DOMParser().parseFromString(await(await fetch(RAW(SITE.deals)+'expired.xml?v='+Math.floor(now/9e5))).text(),'text/xml');xr.querySelectorAll('expiration').forEach(e=>{const t=(e.querySelector('title')?.textContent||'').trim(),rt=parseInt(e.querySelector('rating')?.textContent,10);if(t)EX.set(t,{expired:(e.querySelector('expired')?.textContent||'').trim().toLowerCase()==='true',rating:Number.isFinite(rt)?rt:null})})}catch{}   // expired.xml: which deals are expired + a fresher rating
+async function deals(){try{const seenD=new Set();const r=await fetch(RAW(SITE.deals)+'deals.xml?v='+BUST);const x=new DOMParser().parseFromString(await r.text(),'text/xml');
+ const EX=new Map();try{const xr=new DOMParser().parseFromString(await(await fetch(RAW(SITE.deals)+'expired.xml?v='+BUST)).text(),'text/xml');xr.querySelectorAll('expiration').forEach(e=>{const t=(e.querySelector('title')?.textContent||'').trim(),rt=parseInt(e.querySelector('rating')?.textContent,10);if(t)EX.set(t,{expired:(e.querySelector('expired')?.textContent||'').trim().toLowerCase()==='true',rating:Number.isFinite(rt)?rt:null})})}catch{}   // expired.xml: which deals are expired + a fresher rating
  const L=[...x.querySelectorAll('deal')].map(e=>{const g=t=>(e.querySelector(t)?.textContent||'').trim(),p=Date.parse(g('pubDateIso'));return{id:'dl'+hid(g('link')),src:'deals',title:g('title'),raw:{title:g('title'),link:g('link'),thumbnail:g('thumbnail'),rating:(EX.get(g('title'))?.rating??(+g('rating')||0)),expired:EX.get(g('title'))?.expired===true,description:g('description'),pubDateIso:g('pubDateIso')},ts:p}}).filter(i=>i.raw.link&&!isNaN(i.ts)&&!seenD.has(i.id)&&seenD.add(i.id));
  [...L].sort((a,b)=>b.raw.rating-a.raw.rating||b.ts-a.ts).forEach((i,k)=>{i.rank=k+1});add(L)}catch{}}
 // Football (NFL + college football) only: how many of a day's matchups make the Live stream, by how many games that day has.
@@ -446,7 +455,7 @@ return(g,SPORT)=>{const gScore=SC[SPORT]?.[String(g.id)],marquee=g.home_rank&&g.
   const cc=(mk,sd,e)=>`${PS.pickCellClass(SPORT,g,mk,sd)} ${PS.oddsHitClass(SPORT,g.id,b,mk,sd,e,gScore)}`.trim();
   rows+=`<tr><td class="book ${BC[b]}">${BL[b]}</td><td class="${cc('spread','away',s.away)}">${oddsCell(s.away)}</td><td class="${cc('spread','home',s.home)}">${oddsCell(s.home)}</td><td class="${cc('moneyline','away',m.away)}">${oddsCell(m.away)}</td><td class="${cc('moneyline','home',m.home)}">${oddsCell(m.home)}</td><td class="${cc('total','over',t.over)}">${oddsCell(t.over)}</td><td class="${cc('total','under',t.under)}">${oddsCell(t.under)}</td></tr>`});
  const odds=has?`<table class="odds"><thead><tr><th></th><th>Away<br>Spd</th><th>Home<br>Spd</th><th>Away<br>ML</th><th>Home<br>ML</th><th>Over</th><th>Under</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="no-odds">Odds not yet posted</div>';
- return `<div class="card ${marquee?'marquee':''} ${isPick?'slot-pick':''}">${isPick?'<div class="pick-banner"><svg class="i-star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.4 5.9.7-4.4 4 1.2 5.8L10 14.8 4.8 17.7 6 11.9 1.6 7.9l5.9-.7z"/></svg>Time Slot Best Matchup</div>':''}<div class="card-top"><span class="score-badge">${PS.matchupLabel(g)}</span><span class="channel-pill">${PS.formatChannelForPill(g.channel)||''}</span></div><div class="matchup"><span class="team">${rankBadge(g.away_rank)}${teamNameBlock(g.away_team,g.away_record,PS.teamScoreBadge(gScore?.away_score,gScore?.status),undefined,g.away_logo,g.away_location)}</span><span class="at">@</span><span class="team">${rankBadge(g.home_rank)}${teamNameBlock(g.home_team,g.home_record,PS.teamScoreBadge(gScore?.home_score,gScore?.status),undefined,g.home_logo,g.home_location)}</span></div><div class="subline"><span>${kickoffTime(g.start_time,g.start_time_tbd)}</span><span class="venue"><span class="venue-name">${g.venue||''}</span>${g.venue&&g.venue_location?'<span class="venue-city">'+g.venue_location+'</span>':''}</span>${PS.renderLiveStatusLine(gScore)}</div>${odds}${PS.renderPickToolbar(SPORT,g,gScore)}${PS.renderGeminiBlock(g,SPORT)}</div>`}})();
+ return `<div class="card ${marquee?'marquee':''} ${isPick?'slot-pick':''}">${isPick?'<div class="pick-banner"><svg class="i-star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.4 5.9.7-4.4 4 1.2 5.8L10 14.8 4.8 17.7 6 11.9 1.6 7.9l5.9-.7z"/></svg>Time Slot Best Matchup</div>':''}<div class="card-top"><span class="score-badge">${PS.matchupLabel(g)}</span><span class="channel-pill">${PS.formatChannelForPill(g.channel)||''}</span></div><div class="matchup"><span class="team">${rankBadge(g.away_rank)}${teamNameBlock(g.away_team,g.away_record,PS.teamScoreBadge(gScore?.away_score,gScore?.status),undefined,g.away_logo,g.away_location)}</span><span class="at">@</span><span class="team">${rankBadge(g.home_rank)}${teamNameBlock(g.home_team,g.home_record,PS.teamScoreBadge(gScore?.home_score,gScore?.status),undefined,g.home_logo,g.home_location)}</span></div><div class="subline"><span>${kickoffTime(g.start_time,g.start_time_tbd)}</span><span class="venue"><span class="venue-name">${g.venue||''}</span>${g.venue&&g.venue_location?'<span class="venue-city">'+g.venue_location+'</span>':''}</span>${PS.renderLiveStatusLine(gScore)}</div>${PS.renderGameLinks(SPORT)}${odds}${PS.renderPickToolbar(SPORT,g,gScore)}${PS.renderGeminiBlock(g,SPORT)}</div>`}})();
 function heatClass(rating) {
   if (rating >= 50) return 'hot';
   if (rating >= 20) return 'warm';
@@ -801,9 +810,9 @@ function stabilize(all){if(!SETTLED)return all;const key=S.tab+'|'+S.sort+'|'+S.
   if(S.sort=='new'){const k=out.findIndex(x=>x.ts<n.ts);k<0?out.push(n):out.splice(k,0,n)}else out.push(n)}
  ORD[key]=out.map(i=>i.id);return out}
 // simple loading screen: the old tiles are hidden the moment you click (display:none, nothing is torn down yet), "Loading..." shows, the browser paints,
-// and only then are the tiles built. LOADING stops infinite scroll and the minute timer from drawing early.
+// and only then are the tiles built. LOADING stops infinite scroll from drawing early.
 let LTOK=0,RENDERS=0,LOADING=0;
-function showLoading(){document.getElementById('grid').style.display='none';document.getElementById('loading').hidden=false;document.getElementById('count').textContent='';document.getElementById('moreBtn').style.display='none'}
+function showLoading(){document.getElementById('grid').style.display='none';document.getElementById('loading').hidden=false;document.getElementById('moreBtn').style.display='none'}
 function hideLoading(){document.getElementById('grid').style.display='';document.getElementById('loading').hidden=true;fitSoon()}
 const toControls=()=>scrollTo({top:Math.max(0,document.querySelector('.controls').offsetTop-8)});
 const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));   // resolves right after the browser has painted
@@ -817,7 +826,7 @@ function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),
  if(fav)all=[...ITEMS,...extras(),...dietItems(lo,hi,true)].filter(i=>isFav(i)||(i.src=='diet'&&i.today)||(i.src=='sports'&&PS.hasAnyPick(i.sport,i.raw.id)));
  else all=liveList(W);
  all=all.filter(i=>!S.hide.includes(i.src));
- // nothing dated tomorrow shows in the Live stream until 6pm tonight (the page re-renders every minute, so it appears by itself at 6). Favorites always show everything saved.
+ // nothing dated tomorrow shows in the Live stream until 6pm tonight (it appears on the first load or Refresh after 6). Favorites always show everything saved.
  if(!fav&&new Date(now).getHours()<18){const a=new Date(now);a.setHours(0,0,0,0);a.setDate(a.getDate()+1);const b=new Date(a);b.setDate(b.getDate()+1);all=all.filter(i=>!(i.ts>=a.getTime()&&i.ts<b.getTime()))}
  if(S.sort=='new'){
   {const fu=all.filter(i=>i.src=='futures').sort((a,b)=>a.rank-b.rank),rest=all.filter(i=>i.src!='futures').sort((a,b)=>b.ts-a.ts),G=Math.max(1,new Set(rest.map(i=>i.src)).size);
@@ -826,7 +835,7 @@ function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),
  else{const dI=all.filter(i=>i.src=='diet'),cl=[...dI].sort((a,b)=>Math.abs(a.ts-now)-Math.abs(b.ts-now))[0],dk=x=>x===cl?-1:x.ts>cl.ts?x.ts-cl.ts:1e13+(cl.ts-x.ts);   // closest meal first (before or after now), then forward in time only; earlier meals trail
   dI.sort((a,b)=>dk(a)-dk(b)).forEach((x,k)=>{x.rk=k+1});all.forEach(i=>{if(i.src!='diet')i.rk=i.rank||1e6});
   all.sort((a,b)=>a.rk-b.rk||b.ts-a.ts);all=mix(all,blockKey(now))}   // ranking order inside each source (the most recent wins a tie); the sources take turns, reshuffled every 4 hours
- all=stabilize(all);LASTTOTAL=all.length;render.all=all;document.getElementById('count').textContent=all.length+' tiles';
+ all=stabilize(all);LASTTOTAL=all.length;render.all=all;
  const list=all.slice(0,SHOWN);CUR.clear();list.forEach(i=>CUR.set(i.id,i));
  const out=[];let lastDay='';const t0=new Date(now);t0.setHours(0,0,0,0);
  for(const i of list){if(!TILE[i.src])continue;
@@ -1018,7 +1027,9 @@ const kick=()=>{slope()};
 requestAnimationFrame(()=>requestAnimationFrame(kick));[150,500,1200,2500,5000].forEach(ms=>setTimeout(kick,ms));
 addEventListener('load',kick);addEventListener('pageshow',kick);document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
 document.fonts&&document.fonts.ready.then(()=>{slope();kick();fitSoon()});[300,1200,3000].forEach(ms=>setTimeout(slope,ms));
-addEventListener('storage',render);setInterval(render,9e5);
+// ===== Refresh: the page never redraws by itself (no timers, no storage listener). It loads fresh data when it opens and when this button is pressed. =====
+// The button scrolls to the top and reloads with a one-time token (BUST) so every feed is fetched again instead of coming from the cache.
+document.getElementById('refreshBtn').addEventListener('click',e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;b.textContent='Refreshing\u2026';try{sessionStorage.setItem('ts_bust',String(Date.now()))}catch{}scrollTo(0,0);location.reload()});
 showLoading();sheets();const bootDone=()=>{if(!BOOT)return;BOOT=false;render();kick()};
 Promise.allSettled([()=>TSB.ready,movies,shows,music,software,booksAudio,stocks,futures,deals,sports,trends,diet,scores].map(f=>{try{return Promise.resolve(f())}catch(e){return Promise.resolve()}})).then(()=>{bootDone();SETTLED=true;ORD={};render()});setTimeout(bootDone,8000);   // first draw when everything has arrived (or after 8s)
 </script></body></html>
