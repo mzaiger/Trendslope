@@ -191,7 +191,9 @@ const gc=(k,f)=>{const m=document.cookie.match('(?:^|; )'+k+'=([^;]*)');try{retu
 const sc=(k,v)=>{document.cookie=`${k}=${encodeURIComponent(JSON.stringify(v))};max-age=31536000;path=/;SameSite=Lax`};
 const hs=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
 const BUST=(()=>{try{const b=sessionStorage.getItem('ts_bust');if(b){sessionStorage.removeItem('ts_bust');return b}}catch{}return Math.floor(Date.now()/9e5)})();   // the ?v= value on every feed request: a 15-minute slot on a normal load, the exact time right after the Refresh button (that load skips the cache)
-const J=async u=>{try{const r=await fetch(u+'?v='+BUST);return r.ok?await r.json():null}catch{return null}};
+const FETCH_MS=45000;   // a feed that has not answered in 45 seconds is dropped, so one dead request cannot keep the page from drawing
+const GET=async(u,as,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),FETCH_MS);try{const r=await fetch(u,{...o,signal:c.signal});return r.ok?await r[as]():null}catch{return null}finally{clearTimeout(t)}};
+const J=u=>GET(u+'?v='+BUST,'json');
 const pick=o=>({title:o.title||o.name||o.topic||o.query||o.meal||o.item||'',img:o.image||o.img||o.poster||o.thumb||o.logo||'',url:o.url||o.link||'',desc:o.desc||o.description||o.summary||''});
 const arr=(o,d=0)=>{if(Array.isArray(o)&&o.length>2&&o[0]&&typeof o[0]=='object'&&pick(o[0]).title)return o;if(o&&typeof o=='object'&&d<4)for(const v of Object.values(o)){const r=arr(v,d+1);if(r)return r}};
 const lim=(a,n)=>a.slice(0,n);
@@ -322,20 +324,21 @@ async function futures(){const d=await J(RAW(SITE.futures)+'data/board.json');if
   pick.forEach(x=>out.push({id:'fu'+x.id.replace(/\W/g,''),src:'futures',pf:p,raw:x,title:x.t,ts:now,fo:[pv.indexOf(x)*2+1+k,p24.indexOf(x)*2+1+k]}))}   // fo: sort key for Popular and for Latest (Kalshi #1, Polymarket #1, Kalshi #2 ...)
  add(out)}
 const hid=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
-async function deals(){try{const seenD=new Set();const r=await fetch(RAW(SITE.deals)+'deals.xml?v='+BUST);const x=new DOMParser().parseFromString(await r.text(),'text/xml');
- const EX=new Map();try{const xr=new DOMParser().parseFromString(await(await fetch(RAW(SITE.deals)+'expired.xml?v='+BUST)).text(),'text/xml');xr.querySelectorAll('expiration').forEach(e=>{const t=(e.querySelector('title')?.textContent||'').trim(),rt=parseInt(e.querySelector('rating')?.textContent,10);if(t)EX.set(t,{expired:(e.querySelector('expired')?.textContent||'').trim().toLowerCase()==='true',rating:Number.isFinite(rt)?rt:null})})}catch{}   // expired.xml: which deals are expired + a fresher rating
+async function deals(){try{const seenD=new Set();const tx=await GET(RAW(SITE.deals)+'deals.xml?v='+BUST,'text');if(tx==null)return;const x=new DOMParser().parseFromString(tx,'text/xml');
+ const EX=new Map();try{const xr=new DOMParser().parseFromString(((await GET(RAW(SITE.deals)+'expired.xml?v='+BUST,'text'))||''),'text/xml');xr.querySelectorAll('expiration').forEach(e=>{const t=(e.querySelector('title')?.textContent||'').trim(),rt=parseInt(e.querySelector('rating')?.textContent,10);if(t)EX.set(t,{expired:(e.querySelector('expired')?.textContent||'').trim().toLowerCase()==='true',rating:Number.isFinite(rt)?rt:null})})}catch{}   // expired.xml: which deals are expired + a fresher rating
  const L=[...x.querySelectorAll('deal')].map(e=>{const g=t=>(e.querySelector(t)?.textContent||'').trim(),p=Date.parse(g('pubDateIso'));return{id:'dl'+hid(g('link')),src:'deals',title:g('title'),raw:{title:g('title'),link:g('link'),thumbnail:g('thumbnail'),rating:(EX.get(g('title'))?.rating??(+g('rating')||0)),expired:EX.get(g('title'))?.expired===true,description:g('description'),pubDateIso:g('pubDateIso')},ts:p}}).filter(i=>i.raw.link&&!isNaN(i.ts)&&!seenD.has(i.id)&&seenD.add(i.id));
  [...L].sort((a,b)=>b.raw.rating-a.raw.rating||b.ts-a.ts).forEach((i,k)=>{i.rank=k+1});add(L)}catch{}}
 // Football (NFL + college football) only: how many of a day's matchups make the Live stream, by how many games that day has.
 // 6 or more games -> top 3, 3 to 5 games -> top 2, fewer than 3 -> top 1. Every other sport keeps the day's top 3.
 const topFor=n=>n>=6?3:n>=3?2:1;
-async function sports(){const SP={nfl:'nfl',nhl:'nhl',mlb:'mlb',nba:'nba',ncaaf:'cfb',ncaamb:'ncaamb'};for(const l of Object.keys(SP)){const d=await J(RAW(SITE.sports)+`data/${l}_dashboard.json`);if(!d)continue;const out=[],foot=l=='nfl'||l=='ncaaf',cmp=(a,b)=>(a.matchup_rank??1e9)-(b.matchup_rank??1e9)||(b.is_slot_pick?1:0)-(a.is_slot_pick?1:0),disp=new Set((foot?PS.selectDisplayWeeks:PS.selectDisplayDays)(d.weeks||[],d.current_week).map(x=>x.week));
+async function sports(){const SP={nfl:'nfl',nhl:'nhl',mlb:'mlb',nba:'nba',ncaaf:'cfb',ncaamb:'ncaamb'};const P=Object.fromEntries(Object.keys(SP).map(l=>[l,J(RAW(SITE.sports)+`data/${l}_dashboard.json`)]));   // all six download at once, then are read in this fixed order
+ for(const l of Object.keys(SP)){const d=await P[l];if(!d)continue;const out=[],foot=l=='nfl'||l=='ncaaf',cmp=(a,b)=>(a.matchup_rank??1e9)-(b.matchup_rank??1e9)||(b.is_slot_pick?1:0)-(a.is_slot_pick?1:0),disp=new Set((foot?PS.selectDisplayWeeks:PS.selectDisplayDays)(d.weeks||[],d.current_week).map(x=>x.week));
  // football: the week's 3 best games (by matchup_rank, which ranks the whole week) always show, even when the day's game count (topFor) would leave one out, e.g. all three best games on Thanksgiving with only 3 games that day
  const wk3=new Map(),wkTop=w=>{if(!wk3.has(w))wk3.set(w,new Set((w.days||[]).flatMap(dy=>(dy.time_slots||[]).flatMap(sl=>sl.games||[])).sort(cmp).slice(0,3)));return wk3.get(w)};
  for(const w of d.weeks||[])for(const dy of w.days||[]){const gs=(dy.time_slots||[]).flatMap(sl=>sl.games||[]);if(!gs.length)continue;const pk=new Set([...gs].sort(cmp).slice(0,foot?topFor(gs.length):3));   // each day gets its own best matchups. matchup_rank in the data ranks the whole WEEK, so the day's games are sorted by it here and cut per day: a Saturday, a Sunday or a Black Friday keeps its own picks even when the week's best games were on other days. Football scales with the day's game count (topFor) and always adds the week's overall top 3 (wkTop); every other sport keeps 3
   for(const g of gs){const t=Date.parse(g.start_time);if(!isNaN(t))out.push({id:'sp'+SP[l]+g.id,src:'sports',board:disp.has(w.week),pick:(pk.has(g)||(foot&&wkTop(w).has(g)))?1:0,raw:g,sport:SP[l],rank:g.matchup_rank??null,title:`${g.away_abbr||g.away_team} @ ${g.home_abbr||g.home_team}`,ts:t})}}
  add(out)}}
-async function scores(){for(const sp of['nfl','nhl','mlb','nba','cfb','ncaamb'])SC[sp]=await PS.fetchScores(sp);render()}
+async function scores(){const d=await GET(RAW(SITE.sports)+'data/scores.json','json',{cache:'no-store'});for(const sp of['nfl','nhl','mlb','nba','cfb','ncaamb'])SC[sp]=(d&&d[sp])||{}}   // one download for all six sports; always fresh, never from the cache
 async function trends(){for(const[f,l]of TREND_FILES){const d=await J(RAW(SITE.trends)+f);if(!d)continue;
  add((d.items||[]).map(o=>({id:'tr'+l+o.id,src:'trends',sk:l,raw:o,rank:+o.rank||null,title:o.topic,ts:tsTrend(o,l)})).filter(x=>!isNaN(x.ts)))}}
 async function diet(){const b=RAW(SITE.diet),[f,c]=await Promise.all([J(b+'meals.json'),J(b+'candidate_pool.json')]);DS.loadPools(c,f);render()}
@@ -612,8 +615,9 @@ music:i=>{const it=i.raw,L=it.links||{},q=encodeURIComponent(`${it.title} ${it.a
  return`<article class="card"><div class="thumb-wrap all">${u?`<a class="thumb-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${imgT(it.image)}</a>`:imgT(it.image)}${favT(i)}<div class="rank-pill">#${i.rank}${mtr(i)}</div></div><div class="body"><p class="title">${esc(it.title)}</p><p class="artist">${esc(it.artist)}</p>${dsc(i,esc(it.desc||'No description provided.'))}<div class="links">${lk}</div><div class="meta"><span>${esc(fmtDate(it.date))}</span><span>${typeof it.metric=='number'?`<b>\u2605 ${it.metric.toFixed(1)}</b> score \u00b7 ${it.n}/${it.of} charts`:''}</span></div><div class="chips">${c.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div></article>`},
 sports:i=>SPORTS(i.raw,i.sport),
 deals:i=>{const d=i.raw,pct=Math.min(100,Math.max(6,(d.rating/250)*100)),hc=heatClass(d.rating),hk=heatColor(d.rating);
- const th=d.thumbnail?`<img src="${esc(d.thumbnail)}" alt="" loading="lazy" onload="this.parentElement.style.aspectRatio=this.naturalWidth+'/'+this.naturalHeight" onerror="this.outerHTML='<div class=&quot;thumb-fallback&quot;>No Image</div>'">`:'<div class="thumb-fallback">No Image</div>';
- return`<a class="card${d.expired?' is-expired':''}" href="${esc(d.link)}" target="_blank" rel="noopener noreferrer"><div class="thumb-wrap">${th}<label class="fav-toggle" title="Favorite" onclick="event.stopPropagation()"><input type="checkbox" class="fav-input" data-id="${esc(i.id)}" ${isFav(i)?'checked':''} onclick="event.stopPropagation()"><span class="fav-star">\u2605</span></label>${d.expired?'<div class="expired-badge"><span>Expired</span></div>':''}<div class="rating-pill">\u25b2 ${d.rating}</div></div><div class="body"><div class="heat-row"><div class="heat-meter"><div class="heat-fill ${hc}" style="width:${pct}%;background:${hk}"></div></div><span class="heat-count">${d.rating} thumbs</span></div><p class="title">${esc(d.title)}</p><div class="meta"><span>${relT(d.pubDateIso)}</span><span class="go"><img class="go-ico" src="https://www.google.com/s2/favicons?domain=slickdeals.net&sz=64" alt="" width="22" height="22" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'"><span>View deal \u2197</span></span></div></div></a>`},
+ // Slickdeals thumbnails are all 300x300, so the box is square from the start (it used to change shape when each picture loaded, which moved the page)
+ const th=d.thumbnail?`<img src="${esc(d.thumbnail)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;thumb-fallback&quot;>No Image</div>'">`:'<div class="thumb-fallback">No Image</div>';
+ return`<a class="card${d.expired?' is-expired':''}" href="${esc(d.link)}" target="_blank" rel="noopener noreferrer"><div class="thumb-wrap"${d.thumbnail?' style="aspect-ratio:1/1"':''}>${th}<label class="fav-toggle" title="Favorite" onclick="event.stopPropagation()"><input type="checkbox" class="fav-input" data-id="${esc(i.id)}" ${isFav(i)?'checked':''} onclick="event.stopPropagation()"><span class="fav-star">\u2605</span></label>${d.expired?'<div class="expired-badge"><span>Expired</span></div>':''}<div class="rating-pill">\u25b2 ${d.rating}</div></div><div class="body"><div class="heat-row"><div class="heat-meter"><div class="heat-fill ${hc}" style="width:${pct}%;background:${hk}"></div></div><span class="heat-count">${d.rating} thumbs</span></div><p class="title">${esc(d.title)}</p><div class="meta"><span>${relT(d.pubDateIso)}</span><span class="go"><img class="go-ico" src="https://www.google.com/s2/favicons?domain=slickdeals.net&sz=64" alt="" width="22" height="22" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'"><span>View deal \u2197</span></span></div></div></a>`},
 diet:i=>{const meal=i.meal,src=DS.getMealSource(meal),desired=i.desired,pending=desired!==src,url=DS.getMealUrl(meal),image=DS.getMealImage(meal),fb=DS.getMealImageFallback(meal),cal=DS.getMealCalories(meal),serving=DS.getMealServing(meal),price=DS.getMealPrice(meal),pd=price==='N/A'?price:price+'*',name=DS.getMealName(meal),rest=DS.getMealRestaurant(meal),e=DS.escHtml,h=SLOTH[i.slot],tm=(h%12||12)+':00 '+(h<12?'AM':'PM');
  const ti=image?`<img class="meal-thumb" src="${e(image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fallback="${e(fb||'')}" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback)this.src=this.dataset.fallback">`:'<div class="meal-thumb meal-thumb-empty"></div>',
  thumb=(src==='frozen'&&url)?`<a class="meal-thumb-link" href="${e(url)}" target="_blank" rel="noopener noreferrer">${ti}</a>`:`<div class="meal-thumb-link">${ti}</div>`,
@@ -656,10 +660,10 @@ const fuSpan = ms => {                                                          
   const mo = Math.round(d / 30.44); if (mo < 24) return mo + 'mo';
   return (d / 365.25).toFixed(1).replace(/\.0$/, '') + 'y';
 };
-const fuAgo = iso => { const t = Date.parse(iso); if (!Number.isFinite(t)) return ''; const ms = Date.now() - t; return ms < 60000 ? 'just now' : fuSpan(ms) + ' ago'; };
+const fuAgo = iso => { const t = Date.parse(iso); if (!Number.isFinite(t)) return ''; const ms = now - t; return ms < 60000 ? 'just now' : fuSpan(ms) + ' ago'; };
 const fuDue = iso => {
   const t = Date.parse(iso); if (!Number.isFinite(t)) return '';
-  const ms = t - Date.now();
+  const ms = t - now;
   return Math.abs(ms) < 60000 ? 'due now' : ms > 0 ? 'in ' + fuSpan(ms) : 'ended ' + fuSpan(-ms) + ' ago';
 };
 
@@ -711,7 +715,7 @@ function futCard(f, o) {                                                        
   const nb = f.nb || (f.bets || []).length;
   const more = nb > (f.bets || []).length ? `top ${(f.bets || []).length} of ${nb} bets` : `${nb} bet${nb === 1 ? '' : 's'}`;
   const title = url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Open on ${esc(p.name)}">${esc(f.t)}<span class="arrow" aria-hidden="true">↗</span></a>` : esc(f.t);
-  const soon = f.due && Date.parse(f.due) - Date.now() < 7 * 864e5 ? ' soon' : '';
+  const soon = f.due && Date.parse(f.due) - now < 7 * 864e5 ? ' soon' : '';
   return `<article class="card${f.ghost ? ' ghost' : ''}">
     ${fuThumb(f)}
       ${o.favHtml || `<label class="fav-toggle" title="Favorite"><input type="checkbox" class="fav-input" data-id="${esc(f.id)}" ${o.fav ? 'checked' : ''}><span class="fav-star">★</span></label>`}
@@ -820,7 +824,17 @@ async function renderSoon(pre){const t=++LTOK;LOADING=1;showLoading();toControls
  await nextPaint();await new Promise(r=>setTimeout(r,120));   // 2. let it show for a moment, even when the draw itself would be quick
  if(t!==LTOK)return;const m=RENDERS;if(pre){try{await pre()}catch{}}   // pre (Favorites: fetch saved movies) draws by itself through add()
  if(t!==LTOK)return;LOADING=0;if(RENDERS===m)render();hideLoading();toControls()}   // 3. tiles come up
-function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),0);now=Date.now();
+// The tiles (and, on Latest, the day headings) for a slice of the list. LASTDAY carries the day heading from one slice to the next, so Load more carries on from where the last slice stopped.
+let LASTDAY='';
+function tileNodes(list){
+ const out=[],t0=new Date(now);t0.setHours(0,0,0,0);
+ for(const i of list){if(!TILE[i.src])continue;
+  if(S.sort=='new'){const dd=new Date(i.ts);dd.setHours(0,0,0,0);const dk=dd.getTime();if(dk!==LASTDAY){LASTDAY=dk;const df=Math.round((dk-t0.getTime())/DAY),dv=document.createElement('div');dv.className='daydiv';dv.innerHTML=(df==0?'Today':df==1?'Tomorrow':df==-1?'Yesterday':dd.toLocaleDateString('en-US',{weekday:'long'}))+`<small>${dd.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small>`;out.push(dv)}}
+  const sub=subOf(i),h=host(i),html=`<div class="tile-body${i.src=='sports'?' light-theme':''}"${i.src=='sports'?` data-sport="${SPN[i.sport]||i.sport}"`:''}><a class="tl-top" href="#/${i.src}${i.src=='sports'?'/'+(SPAGE[i.sport]||'index.html'):''}" title="Open ${NAMES[i.src]}${sub?' \u00b7 '+sub:''} here"><span>${NAMES[i.src]}${sub?` <em>\u00b7 ${sub}</em>`:''}</span><span class="tl-go">\u2197</span></a>${TILE[i.src](i)}</div>`;
+  if(h._h!==html){h._r.innerHTML=html;h._h=html}h.dataset.src=i.src;h.classList.remove('w2');out.push(h)}
+ return out}
+// `now` is set once, when the page first draws, and never moves after that, so a draw never drops, adds or re-labels a tile just because time passed
+function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),0);
  ITEMS.forEach(i=>{if(i.src=='futures'){const o=i.fo[S.sort=='new'?1:0];i.rank=o;i.ts=now-o}});   // Futures: Latest = 24-hour volume order, Popular = volume order (see futures()), not date order
  const W=30*DAY0,lo=now-W,hi=now+Math.min(W,DAY/2),fav=S.tab=='fav';let all;
  if(fav)all=[...ITEMS,...extras(),...dietItems(lo,hi,true)].filter(i=>isFav(i)||(i.src=='diet'&&i.today)||(i.src=='sports'&&PS.hasAnyPick(i.sport,i.raw.id)));
@@ -837,14 +851,17 @@ function render(){if(!READY||BOOT)return;LSC.clear();setTimeout(()=>LSC.clear(),
   all.sort((a,b)=>a.rk-b.rk||b.ts-a.ts);all=mix(all,blockKey(now))}   // ranking order inside each source (the most recent wins a tie); the sources take turns, reshuffled every 4 hours
  all=stabilize(all);LASTTOTAL=all.length;render.all=all;
  const list=all.slice(0,SHOWN);CUR.clear();list.forEach(i=>CUR.set(i.id,i));
- const out=[];let lastDay='';const t0=new Date(now);t0.setHours(0,0,0,0);
- for(const i of list){if(!TILE[i.src])continue;
-  if(S.sort=='new'){const dd=new Date(i.ts);dd.setHours(0,0,0,0);const dk=dd.getTime();if(dk!==lastDay){lastDay=dk;const df=Math.round((dk-t0.getTime())/DAY),dv=document.createElement('div');dv.className='daydiv';dv.innerHTML=(df==0?'Today':df==1?'Tomorrow':df==-1?'Yesterday':dd.toLocaleDateString('en-US',{weekday:'long'}))+`<small>${dd.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small>`;out.push(dv)}}
-  const sub=subOf(i),h=host(i),html=`<div class="tile-body${i.src=='sports'?' light-theme':''}"${i.src=='sports'?` data-sport="${SPN[i.sport]||i.sport}"`:''}><a class="tl-top" href="#/${i.src}${i.src=='sports'?'/'+(SPAGE[i.sport]||'index.html'):''}" title="Open ${NAMES[i.src]}${sub?' \u00b7 '+sub:''} here"><span>${NAMES[i.src]}${sub?` <em>\u00b7 ${sub}</em>`:''}</span><span class="tl-go">\u2197</span></a>${TILE[i.src](i)}</div>`;
-  if(h._h!==html){h._r.innerHTML=html;h._h=html}h.dataset.src=i.src;h.classList.remove('w2');out.push(h)}
+ LASTDAY='';const out=tileNodes(list);
  document.getElementById('grid').replaceChildren(...new Set(out));try{gWatch(out)}catch{}RENDERS++;if(!LOADING)hideLoading();ticker();fitSoon();
- const mb=document.getElementById('moreBtn');mb.style.display=SHOWN<LASTTOTAL?'inline-block':'none';mb.textContent=`Load more (${LASTTOTAL-SHOWN} left)`;
- if(!render.t)render.t=setTimeout(()=>{render.t=0;const m=document.getElementById('more').getBoundingClientRect();if(m.top<innerHeight+900&&SHOWN<LASTTOTAL){SHOWN+=60;render()}},60)}
+ moreBtn();fill()}
+const moreBtn=()=>{const mb=document.getElementById('moreBtn');mb.style.display=SHOWN<LASTTOTAL?'inline-block':'none';mb.textContent=`Load more (${LASTTOTAL-SHOWN} left)`};
+// Load more only ADDS the next 60 tiles under the ones already on the page. Nothing above them is rebuilt, re-sorted or moved, so what you are looking at never shifts.
+function loadMore(){if(!render.all||LOADING||SHOWN>=LASTTOTAL)return;
+ const from=SHOWN;SHOWN=Math.min(LASTTOTAL,SHOWN+60);const list=render.all.slice(from,SHOWN);list.forEach(i=>CUR.set(i.id,i));
+ const g=document.getElementById('grid'),out=[...new Set(tileNodes(list))].filter(n=>n.parentNode!==g);
+ g.append(...out);try{gWatch(out)}catch{}moreBtn();fitSoon();fill()}
+// on a tall screen the first tiles may not fill it: keep adding while the end of the list is still close
+function fill(){if(fill.t)return;fill.t=setTimeout(()=>{fill.t=0;if(document.body.classList.contains('site-mode'))return;const m=document.getElementById('more').getBoundingClientRect();if(m.top<innerHeight+900)loadMore()},60)}
 function ui(){const btn=(a,k,v,n)=>`<button class="tab ${S[k]==v?'on':''}" data-${a}="${v}">${n}</button>`;
  document.getElementById('tabs').innerHTML=[['live','Live stream'],['fav','Favorites']].map(([v,n])=>btn('tab','tab',v,n)).join('');
  document.getElementById('sorts').innerHTML=SORTS.map(([v,n])=>btn('sort','sort',v,n)).join('');
@@ -855,7 +872,7 @@ document.addEventListener('click',e=>{const t=e.target,d=t.dataset;if(!d)return;
  if(d.win){S.win=d.win;sc('ts_win',S.win);ch=1}
  if(d.hide){const k=d.hide,i=S.hide.indexOf(k);i<0?S.hide.push(k):S.hide.splice(i,1);sc('ts_hide',S.hide);ch=1}
  if(ch){ORD={};SHOWN=24;ui();renderSoon(pre)}});
-let busy=0;const more=()=>{if(busy||LOADING||SHOWN>=LASTTOTAL)return;busy=1;SHOWN+=60;render();setTimeout(()=>{busy=0},200)};
+let busy=0;const more=()=>{if(busy||LOADING||SHOWN>=LASTTOTAL||document.body.classList.contains('site-mode'))return;busy=1;loadMore();setTimeout(()=>{busy=0},200)};
 new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))more()},{rootMargin:'900px'}).observe(document.getElementById('more'));
 addEventListener('scroll',()=>{if(innerHeight+scrollY>document.documentElement.scrollHeight-1400)more()},{passive:true});
 document.getElementById('moreBtn').onclick=more;
@@ -1030,6 +1047,8 @@ document.fonts&&document.fonts.ready.then(()=>{slope();kick();fitSoon()});[300,1
 // ===== Refresh: the page never redraws by itself (no timers, no storage listener). It loads fresh data when it opens and when this button is pressed. =====
 // The button scrolls to the top and reloads with a one-time token (BUST) so every feed is fetched again instead of coming from the cache.
 document.getElementById('refreshBtn').addEventListener('click',e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;b.textContent='Refreshing\u2026';try{sessionStorage.setItem('ts_bust',String(Date.now()))}catch{}scrollTo(0,0);location.reload()});
-showLoading();sheets();const bootDone=()=>{if(!BOOT)return;BOOT=false;render();kick()};
-Promise.allSettled([()=>TSB.ready,movies,shows,music,software,booksAudio,stocks,futures,deals,sports,trends,diet,scores].map(f=>{try{return Promise.resolve(f())}catch(e){return Promise.resolve()}})).then(()=>{bootDone();SETTLED=true;ORD={};render()});setTimeout(bootDone,8000);   // first draw when everything has arrived (or after 8s)
+// The page draws ONCE, when every feed has arrived (a feed that does not answer is dropped after FETCH_MS), and then holds still: no early partial draw, no redraw when a feed or the clock changes.
+// It changes only when you press Refresh (or reload), switch the tab, sort or a source chip, or make a pick, favorite or diet edit.
+showLoading();sheets();
+Promise.allSettled([()=>TSB.ready,movies,shows,music,software,booksAudio,stocks,futures,deals,sports,trends,diet,scores].map(f=>{try{return Promise.resolve(f())}catch(e){return Promise.resolve()}})).then(()=>{now=Date.now();BOOT=false;SETTLED=true;ORD={};render();kick()});
 </script></body></html>
