@@ -89,7 +89,7 @@ body{position:relative}
 #totop{display:flex;position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:400;align-items:center;gap:.4rem;font:600 .78rem system-ui,-apple-system,sans-serif;color:#fff;background:linear-gradient(100deg,#2a0a4a,#6a11cb);border:1px solid #8e2de2;border-radius:999px;padding:.45rem .85rem;cursor:pointer;box-shadow:0 10px 24px -12px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
 #totop.show{opacity:1;pointer-events:auto;transform:none}
 #totop:hover{border-color:#ff2fa0;color:#ffd0ec}
-body[data-site=sports] #totop{bottom:calc(3.5rem + env(safe-area-inset-bottom,0px))}   /* the Sports pages have their own Key button in this corner, so Top sits just above it */
+/* Top always sits in the bottom-right corner, on the main page and inside every site; Sports' own Key button (in its frame) rides above it, see sendLift() */
 #totop svg{width:.95rem;height:.95rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #back svg{width:.95rem;height:.95rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.site-mode{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
@@ -899,7 +899,7 @@ const SITESCALE={movies:.8,shows:.8,music:.8,software:.8,books:.62,stocks:.75,fu
 function openSite(key,sub){location.hash='#/'+key+(sub?'/'+sub:'')}
 // a fresh iframe each time (its first load replaces the blank page instead of adding browser-history steps)
 function showSite(key,sub){const url=SITEURL(key,sub);if(!document.body.classList.contains('site-mode')){MAINY=scrollY;document.body.classList.add('site-mode')}
- const cur=sv.firstElementChild;if(!cur||cur.dataset.u!==url){document.body.classList.remove('coop');setTop(false);const f=document.createElement('iframe');f.dataset.u=url;f.title=NAMES[key];f.src=url;
+ const cur=sv.firstElementChild;if(!cur||cur.dataset.u!==url){document.body.classList.remove('coop');setTop(false);const f=document.createElement('iframe');f.dataset.u=url;f.title=NAMES[key];f.src=url;f.addEventListener('load',sendLift);
   const s=SITESCALE[key],k=s/PSCALE,mobile=isMob();if(mobile&&s&&Math.abs(k-1)>.01)f.style.cssText=`inset:auto;top:0;left:0;width:${100/k}%;height:${100/k}%;transform:scale(${k});transform-origin:0 0`;   // lay the site out at its own width, then scale it to fit
   const sk=(mobile&&s&&Math.abs(k-1)>.01)?k:1;f._sk=sk;
   cancelAnimationFrame(FOLLOW);
@@ -919,7 +919,13 @@ const DBG=/[?&]tsdebug/.test(location.search);let dbgEl;const dbg=t=>{if(!DBG)re
 const viewInfo=()=>{const p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(p);const sb=getComputedStyle(p).paddingBottom;p.remove();const vv=window.visualViewport;return 'inner '+innerWidth+'x'+innerHeight+(vv?' vv '+Math.round(vv.height):'')+' screen '+screen.height+' safeB '+sb+' cover '+(/viewport-fit=cover/.test(document.querySelector('meta[name=viewport]').content)?'yes':'NO')+' scrollY '+Math.round(scrollY)};
 if(DBG){addEventListener('scroll',()=>{if(dbgEl)dbgEl.textContent=dbgEl.dataset.t+' | '+viewInfo()},{passive:true})}
 const ONBODY=['movies','shows','music','software','books','stocks','futures','trends','deals'];
-function sendPad(){const f=sv.firstElementChild;if(!f||!f._coop)return;const hd=document.querySelector('.disco'),key=document.body.dataset.site,extra=key=='diet'?(slope.rise||0):0;
+// Sports' Key button is inside the frame, in the same corner Top is drawn over, so the Key rides just above Top, all the time (even while Top is faded out, so it never jumps when Top appears).
+// This measures where that is and sends it to the frame in the frame's own pixels (a phone's frame is scaled): px = how far up the Key's bottom edge goes, right = how far in from the right edge. Sports' site-key.js applies it.
+function sendLift(){const f=sv.firstElementChild,t=document.getElementById('totop');if(!f||!t||document.body.dataset.site!=='sports')return;
+ try{const cs=getComputedStyle(t),sk=f._sk||1,gap=10,edge=parseFloat(getComputedStyle(sv).right)||0,
+  px=((parseFloat(cs.bottom)||0)+t.offsetHeight+gap)/sk,right=Math.max(0,((parseFloat(cs.right)||0)-edge)/sk);
+  f.contentWindow.postMessage({tsEmbed:1,type:'lift',px:Math.round(px*10)/10,right:Math.round(right*10)/10},new URL(f.dataset.u).origin)}catch{}}
+function sendPad(){sendLift();const f=sv.firstElementChild;if(!f||!f._coop)return;const hd=document.querySelector('.disco'),key=document.body.dataset.site,extra=key=='diet'?(slope.rise||0):0;
  try{f.contentWindow.postMessage({tsEmbed:1,type:'pad',px:Math.max(0,hd.offsetHeight-extra)/(f._sk||1),onBody:ONBODY.includes(key),fill:key=='sports'?'var(--bg)':'',dbg:DBG},new URL(f.dataset.u).origin)}catch{}}
 // the site in the frame says which page it is on (ts-embed.js puts its path in every hello). Keep the address on that page, so a refresh or a copied link opens the same one (#/sports/nhl.html, #/sports/nba.html ...).
 // replaceState, never a new history step: no extra Back presses, no hashchange (so the frame isn't rebuilt), and cookies/storage don't depend on the address fragment at all.
