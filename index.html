@@ -104,7 +104,12 @@ body.site-mode .disco{flex:none}
 .hud b{font-weight:400;color:#ffe45e}.hud.pop b{color:#fff}
 .hud .hh{display:inline-flex;align-items:center;gap:3px}
 .hud svg{width:12px;height:10.3px;display:block;shape-rendering:crispEdges}
-.gover{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99999;background:#2a0a4a;color:#fff;border:3px solid #f2429f;padding:14px 18px;font:10px/1.6 'Press Start 2P','Courier New',monospace;letter-spacing:.04em;text-align:center;box-shadow:4px 4px 0 #f2429f;max-width:92vw;cursor:pointer}.gover b{font-weight:400;color:#ffe45e;font-size:16px}.gover i{font-style:normal;color:#ffe45e}.gover[hidden]{display:none}
+/* GAME OVER: an invisible full-screen layer (a click anywhere outside the box closes it) holding the box. The box is gameover.gif (the runner scene with a second sky stacked on top, 240x320) with the same rounded turquoise border as the logo in the header; the scores sit on the top sky half only. --w is the box width (the gif is 3:4), kept on screen in portrait and landscape; --o is a dark pixel outline on the letters only so they read over the picture */
+.gover{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gover .gbox{--w:min(92vw,720px,69vh);--o:.1em 0 #2a0a4a,-.1em 0 #2a0a4a,0 .1em #2a0a4a,0 -.1em #2a0a4a,.1em .1em #2a0a4a,-.1em .1em #2a0a4a,.1em -.1em #2a0a4a,-.1em -.1em #2a0a4a;box-sizing:border-box;position:relative;width:var(--w);height:calc(var(--w)*4/3);background:#2a0a4a url(gameover.gif) center/100% 100% no-repeat;background-origin:border-box;image-rendering:pixelated;border:3px solid #00ffd0;border-radius:14px;color:#fff;font:max(9px,calc(var(--w)/34))/1.25 'Press Start 2P','Courier New',monospace;letter-spacing:.04em;text-align:center;white-space:nowrap}
+@supports (height:1dvh){.gover .gbox{--w:min(92vw,720px,69dvh)}}
+.gover .gtxt{position:absolute;top:0;left:0;right:0;height:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--w)/36)}
+.gover *{text-shadow:var(--o)}.gover .gh{font-size:max(14px,calc(var(--w)/16))}.gover b{display:block;font-weight:400;color:#ffe45e;font-size:max(12px,calc(var(--w)/22));margin-top:.35em}.gover i{font-style:normal;color:#ffe45e;font-size:max(10px,calc(var(--w)/26))}.gover[hidden]{display:none}
 @media(min-width:1280px){.hud{font-size:10px}}
 
 .disco .tag{display:none}
@@ -963,12 +968,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 // The tile views, links, favorites and bets only count on this page; the other pages are picked up from their saved favorites and weeks (see below).
 // Three hearts to start. A visit ends after 30 minutes with nothing happening; when the next one starts, the heart for the visit that ended goes away,
 // and at zero hearts the score and the hearts start over. Kept in this browser only (ts_game in localStorage); nothing is sent anywhere.
-const GAME={key:'ts_game',v:75,l:250,f:750,b:500,m:350,d:1500,lives:3,gap:30*60*1000,cap:800};let GS=null,gTouchAt=0,gLinkAt=0,gOverT=0;
+const GAME={key:'ts_game',v:75,l:250,f:750,b:500,m:350,d:1500,lives:3,gap:30*60*1000,cap:800};let GS=null,gTouchAt=0,gLinkAt=0;
 const gRead=()=>{try{const o=JSON.parse(localStorage.getItem(GAME.key)||'null');return o&&Number.isFinite(o.score)&&Number.isFinite(o.lives)?o:null}catch{return null}};
 const gWrite=()=>{try{localStorage.setItem(GAME.key,JSON.stringify(GS))}catch{}};
-function gOver(fin,hi,rec){clearTimeout(gOverT);let d=document.getElementById('gover');if(!d){d=document.createElement('div');d.id='gover';d.className='gover';d.setAttribute('role','status');d.addEventListener('click',()=>{d.hidden=true});document.body.appendChild(d)}
+function gOver(fin,hi,rec){let d=document.getElementById('gover');if(!d){d=document.createElement('div');d.id='gover';d.className='gover';d.setAttribute('role','status');d.addEventListener('click',()=>{d.hidden=true});document.body.appendChild(d)}
  const p=n=>String(n).padStart(6,'0');   // the score of the game that just ended, and the best score ever (or a notice when this game set it)
- d.innerHTML=`GAME OVER<br><br>YOUR SCORE<br><b>${p(fin)}</b><br><br>${rec?'<i>NEW HI SCORE!</i>':`HI SCORE<br><b>${p(hi)}</b>`}<br><br>NEW GAME`;d.hidden=false;gOverT=setTimeout(()=>{d.hidden=true},9000)}
+ d.innerHTML=`<div class="gbox"><div class="gtxt"><span class="gh">GAME OVER</span><span>YOUR SCORE<b>${p(fin)}</b></span>${rec?'<i>NEW HI SCORE!</i>':`<span>HI SCORE<b>${p(hi)}</b></span>`}<span>NEW GAME</span></div></div>`;d.hidden=false}
 function gSync(){const t=Date.now();let s=gRead(),over=null;
  if(!s)s={score:0,lives:GAME.lives,last:t,v:[],f:[],b:[],hi:0,rec:false};
  else if(t-s.last>GAME.gap){s.lives--;s.v=[];s.f=[];s.b=[];   // the last visit ended
