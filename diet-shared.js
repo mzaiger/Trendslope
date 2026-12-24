@@ -578,11 +578,12 @@ function pickRegenChoice(choices, day, slot){
   return ties[Math.floor(Math.random() * ties.length)];
 }
 function sourceControlHtml(dayIndex, slot, desired, actual){
-  const pending = desired !== actual;
+  const pending = desired !== 'no' && desired !== actual;
   const label = SEL_LABEL[desired];
   return `<div class="src-ctl" data-day="${dayIndex}" data-slot="${escHtml(slot)}">
-      <div class="src-slider${pending ? ' pending' : ''}" role="slider" tabindex="0" data-src="${desired}" aria-label="Where this ${escHtml(slot)} comes from" aria-valuemin="0" aria-valuemax="1" aria-valuenow="${desired === 'fast' ? 1 : 0}" aria-valuetext="${label}" title="${pending ? 'Press regen to pull this meal from the ' + label.toLowerCase() + ' pool' : 'Pool for this meal: ' + label.toLowerCase()}"><span class="src-track"></span><span class="src-thumb"></span></div>
+      <div class="src-slider${pending ? ' pending' : ''}" role="slider" tabindex="0" data-src="${desired}" aria-label="Where this ${escHtml(slot)} comes from" aria-valuemin="0" aria-valuemax="2" aria-valuenow="${['no','frozen','fast'].indexOf(desired)}" aria-valuetext="${label}" title="${pending ? 'Press regen to pull this meal from the ' + label.toLowerCase() + ' pool' : 'Pool for this meal: ' + label.toLowerCase()}"><span class="src-track"></span><span class="src-thumb"></span></div>
       <div class="src-icons">
+        <button type="button" class="src-ic${desired === 'no' ? ' on' : ''}" data-src="no" aria-label="Skip this meal" title="Skip this meal">${iconSvg('ic-no')}</button>
         <button type="button" class="src-ic${desired === 'frozen' ? ' on' : ''}" data-src="frozen" aria-label="Frozen pool" title="Frozen pool">${iconSvg('ic-frozen')}</button>
         <button type="button" class="src-ic${desired === 'fast' ? ' on' : ''}" data-src="fast" aria-label="Fast food pool" title="Fast food pool">${iconSvg('ic-fast')}</button>
       </div>
@@ -607,6 +608,26 @@ function tsLoadPools(frozenData, fastData){
     rawPools.fast = { breakfast: items.filter(i => i._cat === 'breakfast'), regular: items.filter(i => i._cat === 'regular'), dessert: items.filter(i => i._cat === 'dessert') };
   }
 }
+/* Skip: the tile slider's "no meal" stop. The meal stays on its tile (greyed) but leaves the day's calories and cost. */
+const isSkipped = (day, slot) => !!(day.skipped && day.skipped[slot]);
+const dayMeals = day => Object.keys(day.meals).filter(s => !isSkipped(day, s)).map(s => day.meals[s]);
+function dayRetotal(day, target){
+  day.total = dayMeals(day).reduce((s, m) => s + getMealCalories(m), 0);
+  day.inRange = day.total >= target - TOLERANCE && day.total <= target + TOLERANCE;
+}
+function applySlot(day, slot, src, target){
+  if(src === 'no'){
+    if(isSkipped(day, slot)) return false;
+    day.skipped = Object.assign({}, day.skipped, { [slot]: true });
+  }else{
+    if(!day.pools) day.pools = {};
+    if(!isSkipped(day, slot) && (day.pools[slot] || getMealSource(day.meals[slot])) === src) return false;
+    if(day.skipped) delete day.skipped[slot];
+    day.pools[slot] = src;
+  }
+  dayRetotal(day, target);
+  return true;
+}
 function tsRegen(week, dayIndex, slot){
   const day = week && week.days && week.days[dayIndex];
   if(!day || !day.meals || !day.meals[slot]) return false;
@@ -621,19 +642,13 @@ function tsRegen(week, dayIndex, slot){
   const pick = pickRegenChoice(choices, day, slot);
   day.meals[slot] = compactMeal(pick);
   day.pools[slot] = src;
-  day.total = Object.values(day.meals).reduce((s, m) => s + getMealCalories(m), 0);
-  const target = week.target || 1500;
-  day.inRange = day.total >= target - TOLERANCE && day.total <= target + TOLERANCE;
+  dayRetotal(day, week.target || 1500);
   return true;
 }
 function tsSetPool(week, dayIndex, slot, src){
   const day = week && week.days && week.days[dayIndex];
   if(!day || !day.meals || !day.meals[slot]) return false;
-  if(!day.pools) day.pools = {};
-  const before = day.pools[slot] || getMealSource(day.meals[slot]);
-  if(before === src) return false;
-  day.pools[slot] = src;
-  return true;
+  return applySlot(day, slot, src, week.target || 1500);
 }
 
 window.DS={deliveryIconsHtml,retailerChipsHtml,mfpChipHtml,mfpIconHtml,sites:restaurantSites,getMealSource,getMealCalories,getMealServing,getMealPrice,getMealName,getMealRestaurant,getMealImage,getMealImageFallback,getMealUrl,escHtml,SM_SPRITE,sourceControlHtml,loadPools:tsLoadPools,regen:tsRegen,setPool:tsSetPool,REGEN_CALORIE_RANGE,SEL_LABEL};

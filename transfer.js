@@ -138,4 +138,68 @@ async function receive(){
  location.reload();
 }
 if(payload)document.addEventListener('DOMContentLoaded',receive);
+
+/* ---------- Transfer button: a link that adds favorites, sports bets and diet info to another browser ---------- */
+const isShare=k=>KEYS.includes(k)||k.startsWith('fb_pick_');
+const J=s=>{try{return JSON.parse(s)}catch{return null}};
+async function shareLink(){
+ await T.ready;
+ let d={};
+ if(NEW){const r=await send({op:'get'});d=r&&r.data?r.data:Object.fromEntries(T.M)}
+ else try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);d[k]=localStorage.getItem(k)}}catch{}
+ const o={};
+ for(const[k,v]of Object.entries(d))if(isShare(k)&&typeof v=='string'&&!['[]','{}','null'].includes(v))o[k]=v;
+ for(const c of document.cookie.split(';')){const m=/^\s*(pick_[\w.-]+)=(.*)$/.exec(c);   // bets still saved as old cookies
+  if(m&&!o['fb_pick_'+m[1]])try{o['fb_pick_'+m[1]]=JSON.stringify({x:Date.parse(nextAug1()),v:decodeURIComponent(m[2])})}catch{}}
+ return Object.keys(o).length?NEW_URL+'#add='+await enc(o):'';
+}
+// add, and replace what matches; never drop what this browser already has
+function addVal(k,cur,inc){
+ const a=J(cur),b=J(inc);
+ if(b==null)return cur;
+ if(a==null||k==='singleManCurrentWeek'||k==='singleManFormData')return inc;
+ if(k.startsWith('fb_pick_')){
+  if(a.x<=Date.now())return inc;
+  const g=s=>{const p=J(s);return!p?{}:'main'in p||'total'in p?p:{main:p}},A=g(a.v),B=g(b.v);
+  return JSON.stringify({x:b.x,v:JSON.stringify({main:B.main||A.main||null,total:B.total||A.total||null})});
+ }
+ if(Array.isArray(a)&&Array.isArray(b)){
+  if(k!=='singleManSavedWeeks')return JSON.stringify([...new Set([...a,...b])]);
+  const id=w=>w&&Array.isArray(w.days)&&w.days.map(d=>d&&d.date||'').join('')||JSON.stringify(w),out=a.slice();
+  for(const w of b){const i=out.findIndex(x=>id(x)===id(w));i<0?out.push(w):out[i]=w}
+  return JSON.stringify(out);
+ }
+ return JSON.stringify({...a,...b});
+}
+async function receiveAdd(code){
+ let o;try{o=await dec(code)}catch{toast('That transfer link is incomplete. Copy the whole link and paste it again.');return}
+ await T.ready;
+ if(NEW&&!T.bridgeOk){toast('Could not reach your saved data. Paste the link again in a moment.');return}
+ const items={};
+ for(const[k,v]of Object.entries(o||{})){if(!isShare(k)||typeof v!='string')continue;const cur=T.get(k),mv=addVal(k,cur,v);if(mv!==cur)items[k]=mv}
+ if(Object.keys(items).length&&await T.setMany(items)===null){toast('The transfer did not finish saving. Paste the link again.');return}
+ try{sessionStorage.setItem('ts_added','1')}catch{}
+ location.reload();
+}
+const grab=()=>{const m=location.hash.match(/^#add=([gj]\.[\w-]+)$/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
+ document.readyState==='loading'?addEventListener('DOMContentLoaded',()=>receiveAdd(m[1])):receiveAdd(m[1])};
+grab();addEventListener('hashchange',grab);   // hashchange: the link pasted into a tab already on Trendslope
+try{if(sessionStorage.getItem('ts_added')){sessionStorage.removeItem('ts_added');addEventListener('DOMContentLoaded',()=>toast('Your favorites, sports bets and diet info were added to this browser.'))}}catch{}
+function openShare(){
+ let d=document.getElementById('xferDlg');
+ if(!d){
+  d=document.createElement('dialog');d.id='xferDlg';d.setAttribute('aria-labelledby','xferH');
+  d.innerHTML='<h2 id="xferH">Transfer to another browser</h2><div><p>Trendslope only uses cookies and your browser’s own storage, with no account. Your favorites, sports bets and diet info stay in this browser, and this link is how you move them to another web browser.</p><p>Copy the link, then paste it into the address bar of the other browser. It adds your items and replaces matching ones. Nothing else there is removed.</p><textarea readonly rows="3" aria-label="Transfer link"></textarea><p><small>The link holds a copy of your data as it is now. Anyone who has it can see that data, so keep it to yourself.</small></p><button type="button" class="copy">Copy link</button> <button type="button" class="close" autofocus>Close</button></div>';
+  document.body.appendChild(d);
+  const t=d.querySelector('textarea'),c=d.querySelector('.copy'),ok=()=>{c.textContent='Copied'};
+  c.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(ok,()=>{t.select();if(document.execCommand('copy'))ok()})};
+  d.querySelector('.close').onclick=()=>d.close();
+  d.onclick=e=>{if(e.target===d)d.close()};
+ }
+ const t=d.querySelector('textarea'),c=d.querySelector('.copy');
+ t.value='Making your link…';c.textContent='Copy link';c.disabled=true;
+ d.showModal();
+ shareLink().then(u=>{t.value=u||'Nothing to transfer yet. Add a favorite, make a bet or save a diet week first.';c.disabled=!u}).catch(()=>{t.value='Could not make the link. Close this and try again.'});
+}
+addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#xferBtn'))openShare()});
 })();
