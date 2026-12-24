@@ -106,3 +106,6 @@ main{ max-width:1700px; margin:0 auto; padding:0 24px 60px; }
 /* Google Play search button under the store button */
 .sw-links{ display:flex; flex-direction:column; gap:6px; margin-top:auto; }
 .sw-links .open-link{ width:100%; margin-top:0; }
+.ico.igdb-ico{ width:14px; height:14px; border-radius:3px; display:inline-block; vertical-align:-2px; margin-right:5px; }
+.meta{ flex-wrap:wrap; }
+.plats{ display:block; margin:0; font-weight:400; font-size:11px; opacity:.65; }
