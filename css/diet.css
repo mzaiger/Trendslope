@@ -962,3 +962,15 @@ a:focus-visible,.tab-btn:focus-visible,.regen-btn:focus-visible,button#save-week
     line-height:1.1;
     letter-spacing:.02em;
   }
+
+/* Tile slider with three stops: skip (circle and line), frozen, fast food */
+.src-ctl{ width:72px; }
+.src-icons{ justify-content:flex-start; padding:0; }
+.src-icons .src-ic[data-src="no"]{ margin-right:7px; }
+.src-icons .src-ic[data-src="fast"]{ margin-left:2px; }
+.src-thumb{ left:53.5%; }
+.src-slider[data-src="no"] .src-thumb{ left:14.6%; }
+.src-slider[data-src="fast"] .src-thumb{ left:85.4%; }
+.meal-row.skipped{ position:relative; }
+.meal-row.skipped :is(.meal-media,.meal-info,.meal-cal,.meal-price,.meal-serving,.meal-actions){ filter:grayscale(1); opacity:.4; }
+.meal-row.skipped::after{ content:"SKIPPED"; position:absolute; left:0; right:0; top:36%; padding:3px 0; background:rgba(217,48,37,.92); color:#fff; font-weight:800; font-size:14px; letter-spacing:.3em; text-align:center; pointer-events:none; z-index:2; }
